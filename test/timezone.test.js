@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  browserTimeZone, zonedDayKey, addCalendarDays, calendarDate, calendarDayLabel,
+  formatClock, zoneDescription, tabDateRange
+} from '../public/timezone.js';
+import { groupSchedule } from '../public/schedule.js';
+import { groupMovieSchedule, movieDetail, movieStatusLabel } from '../public/movies.js';
+
+const config = { DAYS_PAST: 1, DAYS_AHEAD: 28 };
+const instant = value => new Date(value);
+
+test('browser timezone detection safely falls back to UTC without location access', () => {
+  assert.equal(browserTimeZone({ DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: 'America/New_York' }) }) }), 'America/New_York');
+  assert.equal(browserTimeZone({ DateTimeFormat: () => ({ resolvedOptions: () => ({}) }) }), 'UTC');
+  assert.equal(browserTimeZone({ DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: 'not-a-zone' }) }) }), 'UTC');
+  assert.equal(browserTimeZone({ DateTimeFormat() { throw new Error('Unavailable'); } }), 'UTC');
+});
+
+test('the same UTC air instant groups into different local days for different viewers', () => {
+  const now = instant('2026-12-09T12:00:00Z');
+  const data = { episodes: [{ id: 1, airDateUtc: '2026-12-09T07:30:00Z' }] };
+  assert.deepEqual([...groupSchedule(data, { ...config, TIME_ZONE: 'America/New_York' }, now).days.keys()], ['2026-12-09']);
+  assert.deepEqual([...groupSchedule(data, { ...config, TIME_ZONE: 'America/Los_Angeles' }, now).days.keys()], ['2026-12-08']);
+  assert.deepEqual([...groupSchedule(data, { ...config, TIME_ZONE: 'Asia/Tokyo' }, now).days.keys()], ['2026-12-09']);
+  assert.match(formatClock(instant(data.episodes[0].airDateUtc), 'America/New_York'), /02:30/);
+  assert.match(formatClock(instant(data.episodes[0].airDateUtc), 'America/Los_Angeles'), /23:30/);
+});
+
+test('Eastern spring-forward skips the nonexistent hour and uses the air-date offset', () => {
+  const before = instant('2026-03-08T06:30:00Z');
+  const after = instant('2026-03-08T07:30:00Z');
+  assert.match(formatClock(before, 'America/New_York'), /01:30/);
+  assert.match(formatClock(after, 'America/New_York'), /03:30/);
+  assert.notEqual(formatClock(before, 'America/New_York').split(' ').at(-1), formatClock(after, 'America/New_York').split(' ').at(-1));
+  assert.equal(zonedDayKey(before, 'America/New_York'), '2026-03-08');
+  assert.equal(zonedDayKey(after, 'America/New_York'), '2026-03-08');
+  assert.equal(addCalendarDays('2026-03-08', 1), '2026-03-09');
+});
+
+test('Eastern fall-back preserves two distinct air instants with the same clock time', () => {
+  const first = instant('2026-11-01T05:30:00Z');
+  const second = instant('2026-11-01T06:30:00Z');
+  assert.match(formatClock(first, 'America/New_York'), /01:30/);
+  assert.match(formatClock(second, 'America/New_York'), /01:30/);
+  assert.notEqual(formatClock(first, 'America/New_York'), formatClock(second, 'America/New_York'));
+  const data = groupSchedule({ episodes: [
+    { id: 1, airDateUtc: first.toISOString() }, { id: 2, airDateUtc: second.toISOString() }
+  ] }, { ...config, TIME_ZONE: 'America/New_York' }, second);
+  assert.equal(data.days.get('2026-11-01').length, 2);
+  assert.equal(data.days.get('2026-11-01')[1].dt - data.days.get('2026-11-01')[0].dt, 3600000);
+});
+
+test('calendar arithmetic handles fractional offsets, date-line and year/leap boundaries', () => {
+  assert.equal(zonedDayKey(instant('2026-12-08T20:00:00Z'), 'Asia/Kathmandu'), '2026-12-09');
+  assert.match(formatClock(instant('2026-12-08T20:00:00Z'), 'Asia/Kathmandu'), /01:45/);
+  assert.equal(zonedDayKey(instant('2026-12-31T12:00:00Z'), 'Pacific/Kiritimati'), '2027-01-01');
+  assert.equal(addCalendarDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(addCalendarDays('2028-02-28', 1), '2028-02-29');
+  assert.equal(calendarDate('2026-02-30'), null);
+  assert.throws(() => addCalendarDays('invalid', 1));
+  assert.match(formatClock(instant('2026-12-09T05:00:00Z'), 'America/New_York'), /00:00/);
+  assert.match(zoneDescription('America/New_York', instant('2026-07-01T12:00:00Z')), /America\/New_York/);
+});
+
+test('tab and horizon boundaries use local calendar days rather than server UTC or 24h increments', () => {
+  const ny = { ...config, TIME_ZONE: 'America/New_York' };
+  assert.deepEqual(tabDateRange('week', ny, instant('2026-03-08T12:00:00Z')), ['2026-03-07', '2026-03-14']);
+  assert.deepEqual(tabDateRange('nextweek', ny, instant('2026-03-08T12:00:00Z')), ['2026-03-15', '2026-03-21']);
+  assert.deepEqual(tabDateRange('later', ny, instant('2026-03-08T12:00:00Z')), ['2026-03-22', '2026-04-05']);
+  const dates = ['2026-12-07T04:59:00Z', '2026-12-07T05:00:00Z', '2027-01-06T04:59:00Z', '2027-01-06T05:00:00Z'];
+  const data = groupSchedule({ episodes: dates.map((airDateUtc, id) => ({ id, airDateUtc })) }, ny, instant('2026-12-08T17:00:00Z'));
+  assert.deepEqual([...data.days.values()].flat().map(entry => entry.ep.id), [1, 2]);
+});
+
+test('movie release dates never shift when viewer timezones differ', () => {
+  const now = instant('2026-12-08T12:00:00Z');
+  const input = {
+    movies: [{ id: 1, title: 'Movie', status: 'available', releases: { digital: '2026-12-08' }, genres: [] }],
+    events: [{ id: '1:digital:2026-12-08', movieId: 1, type: 'digital', date: '2026-12-08' }]
+  };
+  const labels = [];
+  for (const TIME_ZONE of ['America/New_York', 'America/Los_Angeles', 'Asia/Tokyo', 'Pacific/Kiritimati']) {
+    const data = groupMovieSchedule(input, { ...config, TIME_ZONE }, now);
+    assert.ok(data.days.has('2026-12-08'));
+    assert.equal(data.days.get('2026-12-08')[0].event.date, '2026-12-08');
+    labels.push(calendarDayLabel('2026-12-08', { year: 'numeric', month: 'long', day: 'numeric' }));
+    assert.match(movieDetail(data.days.get('2026-12-08')[0], data, String), /December 8, 2026/);
+  }
+  assert.equal(new Set(labels).size, 1);
+});
+
+test('movie waiting/released wording uses the viewer date without changing availability facts', () => {
+  const movie = { status: 'missing', releases: { digital: '2026-12-08' } };
+  const now = instant('2026-12-08T04:00:00Z');
+  assert.match(movieStatusLabel(movie, now, 'America/New_York').label, /Waiting for home release/);
+  assert.match(movieStatusLabel(movie, now, 'Asia/Tokyo').label, /Released/);
+  assert.match(movieStatusLabel({ ...movie, status: 'available' }, now, 'America/New_York').label, /In library/);
+});

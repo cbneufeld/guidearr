@@ -1,0 +1,42 @@
+# Setup:
+# 1. Copy .env.example to .env and set SONARR_URL and SONARR_API_KEY privately.
+#    Optionally set RADARR_URL and RADARR_API_KEY to enable Movies.
+# 2. Protect the configuration: chmod 600 .env
+#    No separate key file or secret mount is required. Docker administrators can
+#    inspect container environment variables; never share resolved Compose output.
+# 3. Run: docker compose up --build -d
+# 4. Guidearr is available at http://127.0.0.1:3000 on the Docker host.
+#
+# Internet access:
+# Put an HTTPS reverse proxy in front of Guidearr, not Sonarr. See deploy/nginx.conf.
+# Never port-forward Sonarr (8989) or Radarr (7878). Keep their authentication enabled.
+# For a CONTAINERIZED proxy, use a shared Docker network and proxy to guidearr:3000;
+# remove ports entirely, rather than publishing 3000 on all host interfaces.
+# If Sonarr is another container, attach Guidearr to its existing network and use
+# its service DNS name, or configure SONARR_URL to use a privately reachable LAN IP.
+# Do not mount the Docker socket, media library, or Sonarr configuration directory.
+services:
+  guidearr:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      SONARR_URL: ${SONARR_URL:-}
+      SONARR_API_KEY: ${SONARR_API_KEY:-}
+      RADARR_URL: ${RADARR_URL:-}
+      RADARR_API_KEY: ${RADARR_API_KEY:-}
+      DEMO: ${DEMO:-false}
+    ports:
+      - "127.0.0.1:3000:3000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

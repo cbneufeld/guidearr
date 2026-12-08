@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guidearr — TV Shows &amp; Movies</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-row">
+    <div class="logo"><span class="dot">📺</span> Guide<em>arr</em></div>
+    <span class="demo-badge" id="mode" hidden>Demo mode</span>
+    <div class="range"><span id="range"></span><span id="time-zone" role="status"></span></div>
+    <button class="refresh" id="refresh">↻ Refresh</button>
+  </div>
+  <nav class="media-tabs" id="media-tabs" aria-label="Media type">
+    <button type="button" class="media-tab active" data-view="tv" aria-pressed="true">TV Shows</button>
+    <button type="button" class="media-tab" data-view="movies" aria-pressed="false">Movies</button>
+  </nav>
+  <div class="tabs" id="tabs" aria-label="Date range"></div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main" id="app"></main>
+</div>
+
+<dialog id="episode-dialog" class="episode-dialog" aria-labelledby="episode-title" aria-describedby="episode-summary">
+  <button type="button" id="episode-close" class="detail-close" aria-label="Close episode details" autofocus>×</button>
+  <div id="episode-detail"></div>
+</dialog>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "guidearr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test",
+    "check": "node --check server.js && node --check public/app.js && node --check public/schedule.js && node --check public/networks.js && node --check public/movies.js && node --check public/timezone.js"
+  }
+}

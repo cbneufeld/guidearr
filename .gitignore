@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+secrets/
+node_modules/
+coverage/
+.DS_Store
+playwright-report/
+test-results/
+certs/
+*.pem
+*.key
+/guidearr.html

@@ -1,0 +1,66 @@
+const dayFormatters = new Map();
+
+export function browserTimeZone(intl = Intl) {
+  try {
+    const zone = intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (typeof zone !== 'string' || !zone) return 'UTC';
+    new Intl.DateTimeFormat(undefined, { timeZone: zone }).format();
+    return zone;
+  } catch {
+    return 'UTC';
+  }
+}
+
+export function zonedDayKey(date, timeZone = browserTimeZone()) {
+  if (!dayFormatters.has(timeZone)) {
+    if (dayFormatters.size >= 64) dayFormatters.delete(dayFormatters.keys().next().value);
+    dayFormatters.set(timeZone, new Intl.DateTimeFormat('en-US-u-ca-gregory-nu-latn', {
+      timeZone, year: 'numeric', month: '2-digit', day: '2-digit'
+    }));
+  }
+  const parts = Object.fromEntries(dayFormatters.get(timeZone).formatToParts(date).map(part => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+export function calendarDate(key) {
+  if (typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+  const date = new Date(key + 'T12:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === key ? date : null;
+}
+
+export function addCalendarDays(key, days) {
+  const date = calendarDate(key);
+  if (!date || !Number.isInteger(days)) throw new RangeError('Invalid calendar date or day offset.');
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function calendarDayLabel(key, options = { year: 'numeric', month: 'short', day: 'numeric' }) {
+  const date = calendarDate(key);
+  // Calendar dates are not instants. Format in UTC only to preserve their written date.
+  return date ? new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' }).format(date) : '';
+}
+
+export function formatInZone(date, timeZone = browserTimeZone(), options = {}) {
+  return new Intl.DateTimeFormat(undefined, { ...options, timeZone }).format(date);
+}
+
+export function formatClock(date, timeZone = browserTimeZone(), use24h = true) {
+  return formatInZone(date, timeZone, {
+    hour: '2-digit', minute: '2-digit', hourCycle: use24h ? 'h23' : 'h12', timeZoneName: 'short'
+  });
+}
+
+export function zoneDescription(timeZone, date = new Date()) {
+  const abbreviation = new Intl.DateTimeFormat(undefined, { timeZone, timeZoneName: 'short' })
+    .formatToParts(date).find(part => part.type === 'timeZoneName')?.value || timeZone;
+  return `${timeZone} (${abbreviation})`;
+}
+
+export function tabDateRange(tab, config, now = new Date()) {
+  const today = zonedDayKey(now, config.TIME_ZONE || browserTimeZone());
+  const offsets = {
+    week: [-config.DAYS_PAST, 6], nextweek: [7, 13], later: [14, config.DAYS_AHEAD]
+  }[tab] || [0, config.DAYS_AHEAD];
+  return offsets.map(offset => addCalendarDays(today, offset));
+}
