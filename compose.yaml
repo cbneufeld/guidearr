@@ -27,7 +27,7 @@ services:
       RADARR_API_KEY: ${RADARR_API_KEY:-}
       DEMO: ${DEMO:-false}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3050:3000"
     read_only: true
     cap_drop: [ALL]
     security_opt:
