@@ -45,8 +45,12 @@ export function filteredMovieDays(data, state) {
 }
 
 export function movieStatusLabel(movie, now = new Date(), timeZone = browserTimeZone()) {
+  return movieStatusForDay(movie, zonedDayKey(now, timeZone));
+}
+
+function movieStatusForDay(movie, today) {
   const homeReleased = [movie.releases?.digital, movie.releases?.physical]
-    .some(date => date && date <= zonedDayKey(now, timeZone));
+    .some(date => date && date <= today);
   const labels = {
     available: ['✓ In library', 'have'],
     queued: ['↓ Grabbed / queued', 'grab'],
@@ -62,17 +66,18 @@ export function movieStatusLabel(movie, now = new Date(), timeZone = browserTime
 }
 
 export function movieSections(days, keys, esc, now = new Date(), timeZone = browserTimeZone()) {
+  const today = zonedDayKey(now, timeZone);
   let html = '';
   for (const key of keys) {
     const entries = days.get(key);
     if (!entries?.length) continue;
-    const isToday = key === zonedDayKey(now, timeZone);
+    const isToday = key === today;
     const heading = (isToday ? 'Today · ' : '') +
       calendarDayLabel(key, { weekday: 'long', month: 'long', day: 'numeric' });
     html += `<section class="day-section"><div class="day-title${isToday ? ' hero' : ''}">
       <h2>${esc(heading)}</h2><span class="count">${entries.length} release${entries.length === 1 ? '' : 's'}</span></div><div class="cards">`;
     for (const { movie, event } of [...entries].sort((a, b) => a.movie.title.localeCompare(b.movie.title) || a.event.type.localeCompare(b.event.type))) {
-      const status = movieStatusLabel(movie, now, timeZone);
+      const status = movieStatusForDay(movie, today);
       const label = RELEASE_TYPES[event.type];
       html += `<article class="card movie-card" role="button" tabindex="0" data-movie-event="${esc(event.id)}"
         aria-haspopup="dialog" aria-controls="episode-dialog" aria-label="${esc(movie.title + ' — ' + label + ' release')}">

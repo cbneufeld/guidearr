@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 import {
   browserTimeZone, zonedDayKey, addCalendarDays, calendarDate, calendarDayLabel,
   formatClock, zoneDescription, tabDateRange, WEEK_START_DAYS
@@ -9,6 +11,67 @@ import { groupMovieSchedule, movieDetail, movieStatusLabel } from '../public/mov
 
 const config = { DAYS_PAST: 1, DAYS_AHEAD: 28 };
 const instant = value => new Date(value);
+
+async function formatterHarness() {
+  let constructions = 0;
+  const source = (await readFile(new URL('../public/timezone.js', import.meta.url), 'utf8')).replace(/\bexport /g, '');
+  const context = vm.createContext({
+    Intl: { DateTimeFormat: function(...args) {
+      constructions++;
+      return new Intl.DateTimeFormat(...args);
+    } }
+  });
+  vm.runInContext(source + '\nglobalThis.dateUI = { formatClock, formatInZone, calendarDayLabel, zoneDescription };', context);
+  return { api: context.dateUI, constructions: () => constructions };
+}
+
+test('display formatters reuse equivalent options while preserving timezone, clock style, and DST', async () => {
+  const { api, constructions } = await formatterHarness();
+  const before = instant('2026-03-08T06:30:00Z');
+  const after = instant('2026-03-08T07:30:00Z');
+  assert.equal(api.formatClock(before, 'America/New_York'), formatClock(before, 'America/New_York'));
+  assert.equal(api.formatClock(after, 'America/New_York'), formatClock(after, 'America/New_York'));
+  assert.equal(constructions(), 1);
+  api.formatClock(before, 'America/New_York', false);
+  api.formatClock(before, 'Asia/Tokyo');
+  assert.equal(constructions(), 3);
+  const first = api.formatInZone(before, 'UTC', { year: 'numeric', month: 'long' });
+  assert.equal(api.formatInZone(before, 'UTC', { month: 'long', year: 'numeric' }), first);
+  assert.equal(constructions(), 4);
+  api.calendarDayLabel('2026-03-08', { month: 'long', year: 'numeric', timeZone: 'Asia/Tokyo' });
+  assert.equal(constructions(), 4, 'Calendar labels must force UTC and reuse equivalent formatting');
+  assert.equal(api.calendarDayLabel('invalid'), '');
+  assert.equal(constructions(), 4);
+  assert.notEqual(api.zoneDescription('America/New_York', before), api.zoneDescription('America/New_York', after));
+  assert.equal(constructions(), 5);
+});
+
+test('formatter keys treat undefined as omitted without masking invalid null options', async () => {
+  const { api, constructions } = await formatterHarness();
+  const now = instant('2026-12-12T12:00:00Z');
+  const label = api.formatInZone(now, 'UTC');
+  assert.equal(api.formatInZone(now, 'UTC', { year: undefined }), label);
+  assert.equal(constructions(), 1);
+  assert.throws(() => api.formatInZone(now, 'UTC', { year: null }));
+  assert.equal(constructions(), 2);
+});
+
+test('display formatter cache is bounded and failed formats do not evict valid entries', async () => {
+  const { api, constructions } = await formatterHarness();
+  const zones = Intl.supportedValuesOf('timeZone').slice(0, 129);
+  const now = instant('2026-12-12T12:00:00Z');
+  for (const zone of zones.slice(0, 128)) api.formatInZone(now, zone);
+  assert.equal(constructions(), 128);
+  assert.throws(() => api.formatInZone(now, 'not-a-zone'));
+  api.formatInZone(now, zones[0]);
+  assert.equal(constructions(), 129, 'Invalid requests must not evict cached formatters');
+  api.formatInZone(now, zones[128]);
+  assert.equal(constructions(), 130);
+  api.formatInZone(now, zones[128]);
+  assert.equal(constructions(), 130);
+  api.formatInZone(now, zones[0]);
+  assert.equal(constructions(), 131, 'The oldest formatter must be evicted at the cache limit');
+});
 
 test('browser timezone detection safely falls back to UTC without location access', () => {
   assert.equal(browserTimeZone({ DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: 'America/New_York' }) }) }), 'America/New_York');

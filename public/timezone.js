@@ -1,5 +1,17 @@
 const dayFormatters = new Map();
+const displayFormatters = new Map();
 export const WEEK_START_DAYS = Object.freeze(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']);
+
+function displayFormatter(options) {
+  const key = JSON.stringify(Object.entries(options).filter(([, value]) => value !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b)));
+  if (!displayFormatters.has(key)) {
+    const formatter = new Intl.DateTimeFormat(undefined, options);
+    if (displayFormatters.size >= 128) displayFormatters.delete(displayFormatters.keys().next().value);
+    displayFormatters.set(key, formatter);
+  }
+  return displayFormatters.get(key);
+}
 
 export function browserTimeZone(intl = Intl) {
   try {
@@ -39,11 +51,11 @@ export function addCalendarDays(key, days) {
 export function calendarDayLabel(key, options = { year: 'numeric', month: 'short', day: 'numeric' }) {
   const date = calendarDate(key);
   // Calendar dates are not instants. Format in UTC only to preserve their written date.
-  return date ? new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' }).format(date) : '';
+  return date ? displayFormatter({ ...options, timeZone: 'UTC' }).format(date) : '';
 }
 
 export function formatInZone(date, timeZone = browserTimeZone(), options = {}) {
-  return new Intl.DateTimeFormat(undefined, { ...options, timeZone }).format(date);
+  return displayFormatter({ ...options, timeZone }).format(date);
 }
 
 export function formatClock(date, timeZone = browserTimeZone(), use24h = true) {
@@ -53,7 +65,7 @@ export function formatClock(date, timeZone = browserTimeZone(), use24h = true) {
 }
 
 export function zoneDescription(timeZone, date = new Date()) {
-  const abbreviation = new Intl.DateTimeFormat(undefined, { timeZone, timeZoneName: 'short' })
+  const abbreviation = displayFormatter({ timeZone, timeZoneName: 'short' })
     .formatToParts(date).find(part => part.type === 'timeZoneName')?.value || timeZone;
   return `${timeZone} (${abbreviation})`;
 }

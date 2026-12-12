@@ -379,6 +379,50 @@ async function ui({ storage, now } = {}) {
   return { context, elements, api: context.ui };
 }
 
+test('renders compute three tab ranges once and filter TV entries only once', async () => {
+  const { api, context } = await ui({ now: '2026-12-12T12:00:00Z' });
+  const episodes = Array.from({ length: 35 }, (_, id) => ({
+    id, title: `Episode ${id}`, airDateUtc: `${timezoneUI.addCalendarDays('2026-12-06', id)}T12:00:00Z`,
+    series: { title: 'Show', network: 'HBO' }
+  }));
+  context.fetch = async path => ({ ok: true, json: async () =>
+    path === '/api/mode' ? { moviesConfigured: true } :
+    path === '/api/movies' ? movieUI.createMovieDemo(new Date('2026-12-12T12:00:00Z'), 'UTC') : { episodes } });
+  await api.start();
+  let matches = 0;
+  context.episodeMatchesFilters = (ep, state) => { matches++; return episodeMatchesFilters(ep, state); };
+  const calls = [];
+  context.tabDateRange = (tab, options, now) => {
+    calls.push({ tab, now });
+    return timezoneUI.tabDateRange(tab, options, now);
+  };
+  api.setTab('week');
+  assert.equal(matches, episodes.length);
+  assert.deepEqual(calls.map(call => call.tab), ['week', 'nextweek', 'later']);
+  assert.ok(calls.every(call => call.now === calls[0].now), 'All ranges must share a render timestamp');
+  calls.length = 0;
+  await api.setView('movies');
+  assert.deepEqual(calls.map(call => call.tab), ['week', 'nextweek', 'later']);
+  assert.ok(calls.every(call => call.now === calls[0].now));
+});
+
+test('movie rendering computes the current viewer day only once', async () => {
+  let dayLookups = 0;
+  const source = (await readFile(new URL('../public/movies.js', import.meta.url), 'utf8'))
+    .replace(/^import .*;$/gm, '').replace(/\bexport /g, '');
+  const context = vm.createContext({
+    dayKey, ...timezoneUI,
+    zonedDayKey: (...args) => { dayLookups++; return timezoneUI.zonedDayKey(...args); }
+  });
+  vm.runInContext(source + '\nglobalThis.renderMovies = movieSections;', context);
+  const now = new Date('2026-12-12T12:00:00Z');
+  const data = movieUI.groupMovieSchedule(movieUI.createMovieDemo(now, 'UTC'), config, now);
+  const keys = [...data.days.keys()];
+  const actual = context.renderMovies(data.days, keys, String, now, 'UTC');
+  assert.equal(dayLookups, 1);
+  assert.equal(actual, movieUI.movieSections(data.days, keys, String, now, 'UTC'));
+});
+
 test('week-start dropdown filters TV and Movies, updates labels/counts, and preserves filters without fetching', async () => {
   const values = new Map();
   const storage = { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) };

@@ -341,8 +341,8 @@ async function setView(view) {
 }
 
 /* ---------------- tab helpers ---------------- */
-function tabRange(tab) {
-  return tabDateRange(tab, CONFIG);
+function tabRange(tab, now) {
+  return tabDateRange(tab, CONFIG, now);
 }
 function tabLabel(tab) {
   const rolling = CONFIG.WEEK_START === "today";
@@ -366,23 +366,21 @@ function epPassesNet(entry) {
   return episodeMatchesFilters(entry.ep, STATE);
 }
 
-function renderTabs(days) {
+function renderTabs(days, ranges) {
   const defs = ["week", "nextweek", "later"];
   let html = "";
   for (const t of defs) {
-    const range = tabRange(t);
+    const range = ranges[t];
     const cnt = [...days.keys()].filter(k => inRange(k, range)).reduce((n, k) => n + days.get(k).length, 0);
     html += `<button class="tab${STATE.tab === t ? " active" : ""}" data-tab="${t}">${tabLabel(t)}<span class="tcnt">${cnt}</span></button>`;
   }
   $tabs.innerHTML = html;
 }
 
-function renderSidebar(days, networks) {
+function renderSidebar(days, networks, range, todayKey) {
   rememberSidebar();
   const label = tabLabel(STATE.tab);
-  const keys = [...days.keys()].filter(k => inRange(k, tabRange(STATE.tab))).sort();
-  const now = new Date();
-  const todayKey = dayKey(now);
+  const keys = [...days.keys()].filter(k => inRange(k, range)).sort();
 
   // ---- calendar box (vertical) ----
   let html = `<div class="sb-box">
@@ -442,24 +440,26 @@ function renderSidebar(days, networks) {
 }
 
 function render(days, networks) {
+  const now = new Date();
+  const todayKey = dayKey(now);
+  const ranges = Object.fromEntries(["week", "nextweek", "later"].map(tab => [tab, tabRange(tab, now)]));
+  const range = ranges[STATE.tab];
   if (VIEW === "movies") {
     const filtered = filteredMovieDays(DATA, STATE);
-    renderTabs(filtered);
-    renderSidebar(filtered);
-    const keys = [...filtered.keys()].filter(k => inRange(k, tabRange(STATE.tab)) &&
+    renderTabs(filtered, ranges);
+    renderSidebar(filtered, undefined, range, todayKey);
+    const keys = [...filtered.keys()].filter(k => inRange(k, range) &&
       (!STATE.selDay || STATE.selDay === k)).sort();
     const warning = DATA.stale ? "Radarr is temporarily unavailable. Showing an older movie schedule; statuses may have changed." :
       DATA.queueAvailable === false ? "Movie download status is temporarily unavailable for some titles." : "";
     const empty = DATA.days.size ? "No releases match this period and the selected filters." : "No tracked movie releases are scheduled in this period.";
     $app.innerHTML = (warning ? `<div class="notice" role="status">${esc(warning)}</div>` : "") +
-      (movieSections(filtered, keys, esc, new Date(), CONFIG.TIME_ZONE) || `<div class="empty">${empty}</div>`);
+      (movieSections(filtered, keys, esc, now, CONFIG.TIME_ZONE) || `<div class="empty">${empty}</div>`);
     return;
   }
   days = new Map([...days].map(([key, entries]) => [key, entries.filter(epPassesNet)]).filter(([, entries]) => entries.length));
-  renderTabs(days);
-  renderSidebar(days, networks);
-  const now = new Date();
-  const todayKey = dayKey(now);
+  renderTabs(days, ranges);
+  renderSidebar(days, networks, range, todayKey);
 
   let note = "";
   if (STATE.nets.size) {
@@ -471,15 +471,15 @@ function render(days, networks) {
     note += `<div class="filtered-note">Genres: ${esc(names)}</div>`;
   }
 
-  const range = tabRange(STATE.tab);
   const keys = [...days.keys()].filter(k => inRange(k, range)).sort();
   const visibleKeys = STATE.selDay ? keys.filter(k => k === STATE.selDay) : keys;
+  const tomorrowKey = addCalendarDays(todayKey, 1);
   let sections = "";
   for (const key of visibleKeys) {
-    const list = days.get(key).filter(epPassesNet).sort((a, b) => a.dt - b.dt);
+    const list = days.get(key).sort((a, b) => a.dt - b.dt);
     if (!list.length) continue;
     const isToday = key === todayKey;
-    const isTomorrow = key === addCalendarDays(todayKey, 1);
+    const isTomorrow = key === tomorrowKey;
     let heading, hero = false;
     if (isToday) { heading = "Today · " + calendarDayLabel(key, { weekday: "long", month: "short", day: "numeric" }); hero = true; }
     else if (isTomorrow) heading = "Tomorrow · " + calendarDayLabel(key, { weekday: "long", month: "short", day: "numeric" });
