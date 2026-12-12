@@ -33,7 +33,7 @@ Use **Week starts** beside the date tabs:
 
 Changing the preference updates cards, day lists, and counts without refetching schedules. Network, genre, and release-type filters are preserved; selected days are cleared in both views. The preference is per browser, not a server setting. If browser storage is blocked, the dropdown still works for the current page, but the choice is not remembered after reloading.
 
-The top-right **sun/moon switch** changes the entire UI without clearing guide filters or requesting schedules. The moon on the left indicates dark mode; the sun on the right indicates daylight mode. Its accessible label is “Daylight mode.” At the bottom of the page, a static GitHub-linked footer shows the deployed version and build date, for example **0.2.1-alpha (Dec. 12, 2026)**. Numbered development images show their full generated version. The date is the image's UTC build date, not the current visit date; direct source runs without image metadata show **development build** instead.
+The top-right **sun/moon switch** changes the entire UI without clearing guide filters or requesting schedules. The moon on the left indicates dark mode; the sun on the right indicates daylight mode. Its accessible label is “Daylight mode.” At the bottom of the page, a static GitHub-linked footer shows the deployed version and build date, for example **0.3.0-alpha (Dec. 12, 2026)**. Numbered development images show their full generated version. The date is the image's UTC build date, not the current visit date; direct source runs without image metadata show **development build** instead.
 
 The compact top-right row places **Refresh** first, the **palette icon** second, and the sun/moon switch third. The picker offers 12 colour squares in two rows of six: Violet (default), Indigo, Ocean, Sky, Teal, Forest, Lime, Amber, Orange, Coral, Rose, and Slate. Hover for a colour name; a border and checkmark identify the selected square. Each palette works in either theme, while status colours retain their meanings. Palette changes do not reload schedules or clear filters. Escape or clicking outside dismisses the picker. Theme and palette preferences are stored per browser; both still work for the current page if storage is blocked.
 
@@ -265,7 +265,7 @@ No `npm install` is needed for the application or its unit tests.
 
 - **`latest`** tracks successful builds of `main`.
 - **`develop`** tracks successful builds of `develop`, without changing `latest`.
-- **Numbered development builds**, such as **`0.2.1-alpha.42`**, identify a particular workflow run alongside the moving `develop` tag.
+- **Numbered development builds**, such as **`0.3.0-alpha.42`**, identify a particular workflow run alongside the moving `develop` tag.
 - **`sha-<full-commit-hash>`** identifies a published source revision.
 - Semantic version tags such as **`v1.0.0`** publish image tags **`1.0.0`** and **`1.0`**. Version-tag builds do not move either rolling channel.
 
@@ -273,13 +273,13 @@ The workflow uses GitHub's automatically provided `GITHUB_TOKEN` with package-wr
 
 #### Automatic development versions
 
-Each successful build of `develop` gets a version derived from the base in `package.json` and GitHub's workflow run number. With base `0.2.1-alpha`, run 42 publishes both `:develop` and `:0.2.1-alpha.42`, plus the existing SHA tag. Rerun attempt 2 publishes `:0.2.1-alpha.42.2` instead of replacing the original numbered tag. Manual runs on `develop` also receive numbered versions. Run numbers are workflow-wide, so gaps between development build numbers are normal.
+Each successful build of `develop` gets a version derived from the base in `package.json` and GitHub's workflow run number. With base `0.3.0-alpha`, run 42 publishes both `:develop` and `:0.3.0-alpha.42`, plus the existing SHA tag. Rerun attempt 2 publishes `:0.3.0-alpha.42.2` instead of replacing the original numbered tag. Manual runs on `develop` also receive numbered versions. Run numbers are workflow-wide, so gaps between development build numbers are normal.
 
 The workflow updates `package.json` **only in its build workspace**, before Docker copies it into the image, and sets the `org.opencontainers.image.version` image label to the same version. It does not commit a bump, create a Git tag, or change the base version in your checkout. `main` and explicit release builds retain the source package version and their existing image-channel behavior.
 
 Minor/patch changes remain intentional: edit the source version when moving to a new development series or release. For a base without a prerelease suffix, such as `0.3.0`, development builds use `0.3.0-dev.42`. Build metadata (`+...`) is omitted from generated development versions because Docker tags cannot contain `+`.
 
-To deploy a particular development build, use its published tag directly, for example `image: ghcr.io/cbneufeld/guidearr:0.2.1-alpha.42`, then pull and recreate the container. To check the version inside a running container:
+To deploy a particular development build, use its published tag directly, for example `image: ghcr.io/cbneufeld/guidearr:0.3.0-alpha.42`, then pull and recreate the container. To check the version inside a running container:
 
 ```sh
 docker exec guidearr node -p "require('./package.json').version"
