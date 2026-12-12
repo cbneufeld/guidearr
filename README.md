@@ -1,4 +1,8 @@
-# Guidearr
+<p align="center">
+  <img src="public/guidearr.png" alt="Guidearr logo" width="112" height="112">
+</p>
+
+<h1 align="center">Guidearr</h1>
 
 A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upcoming releases, check acquisition status, and open detailed cards without giving visitors direct access to your media managers.
 
@@ -6,11 +10,15 @@ A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upco
 
 - **TV Shows and Movies:** separate views with rolling date ranges and independent filters.
 - **Week starts:** choose Today for rolling seven-day periods or any weekday for calendar weeks starting on that day. The dropdown applies to both views and remembers your choice in this browser when local storage is available.
+- **Dark and daylight modes:** use the top-right switch to change the full guide's appearance. Dark is the default; your choice is remembered in this browser when storage is available.
+- **Colour palettes:** the palette icon opens 12 colour-square accent choices, remembered independently of dark/daylight mode.
+- **Build information:** a static footer at the bottom of the guide shows the version and UTC build date, linked to the Guidearr GitHub repository.
+- **Guidearr branding:** a transparent header logo, multi-size favicon, and Apple touch icon share the project artwork.
 - **Episode and movie details:** posters, full descriptions, air/release dates, runtime, genres, and other available metadata.
 - **Acquisition status:** in library, grabbed/queued, downloading, waiting to import, needs attention, or waiting for release.
 - **Compact sidebars:** collapsible, scrollable text filters for TV networks/streamers and genres; movie release types and genres.
 - **Automatic local time:** the browser detects each visitor's time zone, including daylight-saving changes. TV times and day groupings adapt automatically; movie release dates remain date-only values.
-- **Manual refresh:** schedules load when a view is first opened and when Refresh is clicked. Switching back to a loaded view reuses its snapshot; there is no background polling.
+- **Manual refresh:** schedules load when a view is first opened and when the top-right Refresh icon is clicked. Switching back to a loaded view reuses its snapshot; there is no background polling.
 - **Private upstream connections:** API keys, Sonarr/Radarr addresses, and poster requests stay server-side.
 
 The calendar starts today by default, or on the most recent occurrence of your selected weekday, and extends up to 28 days ahead. The first two tabs cover consecutive seven-day periods; Later contains the remaining dates. Movies show Digital and Physical releases by default, with Cinema available as an additional filter. One movie can appear on several release dates; counts represent release events, not unique movies.
@@ -24,6 +32,10 @@ Use **Week starts** beside the date tabs:
 - **Later** covers the remaining dates through 28 days ahead in every mode.
 
 Changing the preference updates cards, day lists, and counts without refetching schedules. Network, genre, and release-type filters are preserved; selected days are cleared in both views. The preference is per browser, not a server setting. If browser storage is blocked, the dropdown still works for the current page, but the choice is not remembered after reloading.
+
+The top-right **sun/moon switch** changes the entire UI without clearing guide filters or requesting schedules. The moon on the left indicates dark mode; the sun on the right indicates daylight mode. Its accessible label is “Daylight mode.” At the bottom of the page, a static GitHub-linked footer shows the deployed version and build date, for example **0.3.0-alpha (Dec. 12, 2026)**. Numbered development images show their full generated version. The date is the image's UTC build date, not the current visit date; direct source runs without image metadata show **development build** instead.
+
+The compact top-right row places **Refresh** first, the **palette icon** second, and the sun/moon switch third. The picker offers 12 colour squares in two rows of six: Violet (default), Indigo, Ocean, Sky, Teal, Forest, Lime, Amber, Orange, Coral, Rose, and Slate. Hover for a colour name; a border and checkmark identify the selected square. Each palette works in either theme, while status colours retain their meanings. Palette changes do not reload schedules or clear filters. Escape or clicking outside dismisses the picker. Theme and palette preferences are stored per browser; both still work for the current page if storage is blocked.
 
 ## Requirements
 
@@ -253,7 +265,7 @@ No `npm install` is needed for the application or its unit tests.
 
 - **`latest`** tracks successful builds of `main`.
 - **`develop`** tracks successful builds of `develop`, without changing `latest`.
-- **Numbered development builds**, such as **`0.2.1-alpha.42`**, identify a particular workflow run alongside the moving `develop` tag.
+- **Numbered development builds**, such as **`0.3.0-alpha.42`**, identify a particular workflow run alongside the moving `develop` tag.
 - **`sha-<full-commit-hash>`** identifies a published source revision.
 - Semantic version tags such as **`v1.0.0`** publish image tags **`1.0.0`** and **`1.0`**. Version-tag builds do not move either rolling channel.
 
@@ -261,19 +273,21 @@ The workflow uses GitHub's automatically provided `GITHUB_TOKEN` with package-wr
 
 #### Automatic development versions
 
-Each successful build of `develop` gets a version derived from the base in `package.json` and GitHub's workflow run number. With base `0.2.1-alpha`, run 42 publishes both `:develop` and `:0.2.1-alpha.42`, plus the existing SHA tag. Rerun attempt 2 publishes `:0.2.1-alpha.42.2` instead of replacing the original numbered tag. Manual runs on `develop` also receive numbered versions. Run numbers are workflow-wide, so gaps between development build numbers are normal.
+Each successful build of `develop` gets a version derived from the base in `package.json` and GitHub's workflow run number. With base `0.3.0-alpha`, run 42 publishes both `:develop` and `:0.3.0-alpha.42`, plus the existing SHA tag. Rerun attempt 2 publishes `:0.3.0-alpha.42.2` instead of replacing the original numbered tag. Manual runs on `develop` also receive numbered versions. Run numbers are workflow-wide, so gaps between development build numbers are normal.
 
 The workflow updates `package.json` **only in its build workspace**, before Docker copies it into the image, and sets the `org.opencontainers.image.version` image label to the same version. It does not commit a bump, create a Git tag, or change the base version in your checkout. `main` and explicit release builds retain the source package version and their existing image-channel behavior.
 
 Minor/patch changes remain intentional: edit the source version when moving to a new development series or release. For a base without a prerelease suffix, such as `0.3.0`, development builds use `0.3.0-dev.42`. Build metadata (`+...`) is omitted from generated development versions because Docker tags cannot contain `+`.
 
-To deploy a particular development build, use its published tag directly, for example `image: ghcr.io/cbneufeld/guidearr:0.2.1-alpha.42`, then pull and recreate the container. To check the version inside a running container:
+To deploy a particular development build, use its published tag directly, for example `image: ghcr.io/cbneufeld/guidearr:0.3.0-alpha.42`, then pull and recreate the container. To check the version inside a running container:
 
 ```sh
 docker exec guidearr node -p "require('./package.json').version"
 ```
 
 `scripts/build-version.mjs` implements version generation and is covered by unit and isolated-workspace tests. It runs only during publishing; no version environment variable is needed in your deployment `.env`.
+
+Docker records a public `build-info.json` inside the image. Published images use the workflow's image-created date; local image builds use their build date in UTC. The read-only `/api/info` endpoint exposes only the actual package version and validated date for the footer, independently of Sonarr/Radarr availability. No credentials, upstream settings, or private paths are included.
 
 For the first publication:
 
@@ -335,9 +349,10 @@ export PLAYWRIGHT_BROWSERS_PATH="$BROWSER_TOOLS/browsers"
 node "$BROWSER_TOOLS/node_modules/playwright/cli.js" install chromium --only-shell
 node scripts/verify-browser.mjs
 node scripts/verify-timezones.mjs
+node scripts/verify-appearance.mjs
 ```
 
-These scripts start temporary local servers using synthetic data; they do not require real credentials. They cover desktop/mobile layouts, dialogs, combined filters, collapsible/scrollable sidebars, manual-only requests, multiple browser time zones, and DST transitions.
+These scripts start temporary local servers using synthetic data; they do not require real credentials. They cover desktop/mobile layouts, dialogs, combined filters, collapsible/scrollable sidebars, manual-only requests, multiple browser time zones, DST transitions, both appearance modes, persisted theme choices, and the linked version/build date.
 
 ## Troubleshooting
 
@@ -392,6 +407,10 @@ Do not paste `.env`, API keys, `docker inspect` output, or resolved `docker comp
 - `guidearr.html`, if present locally: original UI prototype, intentionally untracked and never deployed.
 
 ## License and artwork
+
+The repository's social preview banner is [`artwork/guidearr-social-preview.png`](artwork/guidearr-social-preview.png), a 1280×640 PNG under 1 MB. Upload it in **Settings → Social preview → Edit → Upload an image** on GitHub. This setting is separate from the README logo and must be applied on GitHub. Regenerate the banner with `python scripts/generate-social-preview.py` in a development environment with Pillow installed.
+
+The Guidearr header logo and browser icons are generated from the maintainer-supplied artwork. The transparent master is `public/guidearr.png`; header and favicon variants use the `guidearr` filename prefix. To regenerate them from the original JPEG, run `python scripts/generate-icons.py /path/to/guidearr.jpeg` in a development environment with Pillow installed. This is optional image tooling, not an application/runtime dependency. The generator removes only edge-connected light background and preserves the enclosed white ring.
 
 Guidearr is licensed under the [GNU GPL version 3](LICENSE).
 

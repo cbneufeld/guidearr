@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { once } from 'node:events';
-import { createApp, createSonarrService, readConfig, queueStatus } from '../server.js';
+import { createApp, createSonarrService, readConfig, queueStatus, publicBuildInfo } from '../server.js';
 
 const NOW = Date.parse('2026-12-08T12:00:00Z');
 const KEY = 'fixture-key-not-a-real-credential';
@@ -12,6 +12,56 @@ const episode = (id, extra = {}) => ({
   overview: 'An episode.', airDateUtc: new Date(NOW + 3600000).toISOString(),
   hasFile: false, series: { title: 'Show', network: 'Network', path: '/private/media' },
   ...extra
+});
+
+test('public build information validates dates and never returns arbitrary metadata', () => {
+  assert.deepEqual(publicBuildInfo('0.2.1-alpha.42', '2026-12-12'),
+    { version: '0.2.1-alpha.42', buildDate: '2026-12-12' });
+  assert.deepEqual(publicBuildInfo('0.2.1-alpha', undefined),
+    { version: '0.2.1-alpha', buildDate: null });
+  for (const date of ['2026-02-30', '2026-12-12T00:00:00Z', '<script>', 'private-host']) {
+    assert.equal(publicBuildInfo('0.2.1-alpha', date).buildDate, null);
+  }
+  for (const version of [undefined, '<script>', 'private-host', '0.2.1-alpha\n', 'x'.repeat(129)]) {
+    assert.equal(publicBuildInfo(version, '2026-12-12').version, 'development');
+  }
+});
+
+test('build info endpoint is read-only, independent of upstreams, and exposes only public fields', async t => {
+  const f = await fixture(t);
+  const origin = await listen(t, await createApp(f.config, f.service));
+  const response = await fetch(origin + '/api/info');
+  assert.equal(response.status, 200);
+  const info = await response.json();
+  assert.deepEqual(Object.keys(info).sort(), ['buildDate', 'version']);
+  assert.match(info.version, /^\d+\.\d+\.\d+/);
+  assert.ok(info.buildDate === null || /^\d{4}-\d{2}-\d{2}$/.test(info.buildDate));
+  assert.equal(f.requests.length, 0);
+  const head = await fetch(origin + '/api/info', { method: 'HEAD' });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  assert.equal((await fetch(origin + '/api/info', { method: 'POST' })).status, 405);
+  assert.equal((await fetch(origin + '/api/info?private=true')).status, 404);
+  assert.equal((await fetch(origin + '/build-info.json')).status, 404);
+  const theme = await fetch(origin + '/theme.js');
+  assert.equal(theme.status, 200);
+  assert.match(theme.headers.get('content-type'), /javascript/);
+  assert.equal(f.requests.length, 0);
+});
+
+test('branding icons are served as local binary assets without upstream requests', async t => {
+  const f = await fixture(t);
+  const origin = await listen(t, await createApp(f.config, f.service));
+  for (const path of ['/favicon.ico', '/guidearr.ico', '/guidearr.png',
+    ...[16, 32, 64, 128, 180].map(size => `/guidearr-${size}.png`)]) {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('content-type'), path.endsWith('.png') ? 'image/png' : 'image/x-icon');
+    assert.ok((await response.arrayBuffer()).byteLength > 100);
+  }
+  assert.equal(f.requests.length, 0);
+  assert.equal((await fetch(origin + '/guidearr.jpeg')).status, 404);
+  assert.equal((await fetch(origin + '/guidearr-64.png?url=http://private')).status, 404);
 });
 
 test('Sonarr requests retain enough history for a full Sunday-start week', async t => {

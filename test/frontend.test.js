@@ -641,7 +641,7 @@ test('UI live data escapes text/attribute injection and exposes no inline script
 });
 
 test('public assets contain no Sonarr connection config or inline event handlers', async () => {
-  for (const file of ['index.html', 'app.js', 'schedule.js', 'networks.js', 'movies.js', 'timezone.js']) {
+  for (const file of ['index.html', 'app.js', 'theme.js', 'schedule.js', 'networks.js', 'movies.js', 'timezone.js']) {
     const source = await readFile(new URL(`../public/${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /SONARR_URL|API_KEY|X-Api-Key|\son(?:click|error|load)=/i);
   }

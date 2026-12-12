@@ -84,6 +84,7 @@ try {
   assert.equal(await page.locator('#episode-title').innerText(), 'Episode 1');
   assert.equal(await page.locator('#episode-summary').textContent(), overview);
   assert.ok((await page.locator('.detail-facts').innerText()).includes('47 minutes'));
+  await page.waitForFunction(() => document.querySelector('.detail-art .network-logo use')?.getBBox().height > 0);
   assert.ok(await page.locator('.detail-art .network-logo use').evaluate(el => el.getBBox().height > 0));
   await page.keyboard.press('Tab');
   assert.equal(await first.evaluate(el => el === document.activeElement), false);
