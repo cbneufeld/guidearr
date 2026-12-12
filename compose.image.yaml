@@ -2,12 +2,13 @@
 # Keep this file and a private .env (based on .env.example) in one directory.
 # docker compose -f compose.image.yaml pull
 # docker compose -f compose.image.yaml up -d --wait
-# Optional: set GUIDEARR_TAG in .env to develop, a version, or sha-<full-commit>.
+# Change the image tag below to latest, a version, or sha-<full-commit> as needed.
 # Port 3030 binds to all interfaces for LAN access. Keep it behind your firewall.
 # For a containerized reverse proxy, use a shared network and remove ports.
 services:
   guidearr:
-    image: ghcr.io/cbneufeld/guidearr:${GUIDEARR_TAG:-latest}
+    container_name: guidearr
+    image: ghcr.io/cbneufeld/guidearr:develop
     restart: unless-stopped
     init: true
     environment:
