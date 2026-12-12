@@ -32,11 +32,11 @@ test('TV genres aggregate case-insensitively and combine with network filters', 
 });
 
 test('automatic browser-zone changes regroup loaded TV data without refetching or clearing filters', async () => {
-  const { api, context, elements } = await ui();
+  const { api, context, elements } = await ui({ now: '2026-12-09T12:00:00Z' });
   context.browserTimeZone = () => 'America/New_York';
   api.syncTimeZone();
   let requests = 0;
-  const airDateUtc = new Date().toISOString().slice(0, 10) + 'T00:30:00Z';
+  const airDateUtc = '2026-12-10T00:30:00Z';
   context.fetch = async path => {
     requests++;
     return { ok: true, json: async () => path === '/api/mode' ? { demo: false } : {
@@ -49,6 +49,7 @@ test('automatic browser-zone changes regroup loaded TV data without refetching o
   api.VIEW_STATES.tv.genres.add('drama');
   const oldDay = timezoneUI.zonedDayKey(new Date(airDateUtc), 'America/New_York');
   api.pickDay(oldDay);
+  assert.match(elements.app.innerHTML, /Boundary episode/);
   assert.match(elements['time-zone'].innerHTML, /America\/New_York/);
   context.browserTimeZone = () => 'Asia/Tokyo';
   api.syncTimeZone();
