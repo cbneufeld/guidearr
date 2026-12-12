@@ -37,7 +37,7 @@ There are no runtime npm dependencies and no database.
 
 ## Quick start: published image
 
-The publishing workflow targets **`ghcr.io/cbneufeld/guidearr:latest`** for **AMD64** and **ARM64** Linux devices. Docker selects the matching architecture automatically. No Node.js installation, source checkout, or local image build is needed.
+The publishing workflow provides **`ghcr.io/cbneufeld/guidearr:latest`** and **`ghcr.io/cbneufeld/guidearr:develop`** for **AMD64** and **ARM64** Linux devices. The supplied `compose.image.yaml` selects `develop` directly. Docker selects the matching architecture automatically. No Node.js installation, source checkout, or local image build is needed.
 
 **Initial availability:** the image becomes available only after the publishing workflow has been pushed to GitHub and completed successfully. The package must also be made public for anonymous pulls; see [Image publishing](#image-publishing).
 
@@ -66,17 +66,17 @@ Open **`http://DEVICE_LAN_IP:3030`**. The live configurations publish port 3030 
 The equivalent image download alone is:
 
 ```sh
-docker pull ghcr.io/cbneufeld/guidearr:latest
+docker pull ghcr.io/cbneufeld/guidearr:develop
 ```
 
-Pulling does not start or update a running container. For subsequent upgrades, repeat `pull` followed by `up -d --wait`. Your `.env` remains on the device and is not part of the image. To pin a version instead of following `latest`, set `GUIDEARR_TAG` in `.env` to an existing published tag, such as `1.0.0` after release tag `v1.0.0` has been published, or `sha-` followed by a full published commit hash.
+Pulling does not start or update a running container. For subsequent upgrades, repeat `pull` followed by `up -d --wait`. Your `.env` remains on the device and is not part of the image. To pin a version, edit the `image:` value in `compose.image.yaml` to use an existing published tag, such as `1.0.0` after release tag `v1.0.0` has been published, or `sha-` followed by a full published commit hash.
 
 Two rolling image channels are available after their respective branches have published successfully:
 
-- **`latest`** follows `main` and is the default deployment channel.
-- **`develop`** follows the `develop` branch for testing changes before they reach `main`.
+- **`latest`** follows `main`.
+- **`develop`** follows the `develop` branch for testing changes before they reach `main`; it is selected in the supplied image-only Compose file.
 
-To use the development channel, set `GUIDEARR_TAG=develop` in `.env`, then repeat the Compose `pull` and `up -d --wait` commands. Set it to `latest` to switch back. To download the development image alone:
+To switch channels, edit the image directly, for example `image: ghcr.io/cbneufeld/guidearr:latest` for main builds or `image: ghcr.io/cbneufeld/guidearr:develop` for development builds, then repeat the Compose `pull` and `up -d --wait` commands. No tag environment variable is needed. To download the development image alone:
 
 ```sh
 docker pull ghcr.io/cbneufeld/guidearr:develop
