@@ -510,6 +510,67 @@ test('week-start dropdown filters TV and Movies, updates labels/counts, and pres
   assert.equal(api.CONFIG.WEEK_START, 'sunday');
 });
 
+test('Monday week starts roll both cached views into the new local week without losing the preference or refetching', async () => {
+  const saved = new Map();
+  const storage = { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) };
+  // The same instant is Sunday in New York but Monday in UTC.
+  const { api, context, elements } = await ui({ storage, now: '2026-12-07T00:30:00Z' });
+  context.browserTimeZone = () => 'America/New_York';
+  const dates = ['2026-11-30', '2026-12-06', '2026-12-07', '2026-12-13', '2026-12-14'];
+  const requests = [];
+  context.fetch = async path => {
+    requests.push(path);
+    return { ok: true, json: async () =>
+      path === '/api/mode' ? { moviesConfigured: true } :
+      path === '/api/movies' ? {
+        movies: [{ id: 1, title: 'Boundary movie', genres: ['Drama'] }],
+        events: dates.map(date => ({ id: `1:digital:${date}`, movieId: 1, type: 'digital', date }))
+      } : {
+        episodes: dates.map((date, id) => ({
+          id, title: `Episode ${date}`, airDateUtc: `${date}T17:00:00Z`,
+          series: { title: 'Boundary show', network: 'HBO', genres: ['Drama'] }
+        }))
+      } };
+  };
+  await api.start();
+  elements['week-start'].listeners.change({ target: { value: 'monday' } });
+  api.toggleNet('hbo');
+  api.VIEW_STATES.tv.genres.add('drama');
+  assert.match(elements.app.innerHTML, /Episode 2026-11-30/);
+  assert.match(elements.app.innerHTML, /Episode 2026-12-06/);
+  assert.doesNotMatch(elements.app.innerHTML, /Episode 2026-12-07/);
+  api.pickDay('2026-12-06');
+  await api.setView('movies');
+  api.VIEW_STATES.movies.genres.add('drama');
+  api.pickDay('2026-12-06');
+  await api.setView('tv');
+  const requestsBefore = [...requests];
+
+  context.browserTimeZone = () => 'UTC';
+  api.syncTimeZone();
+  assert.equal(api.CONFIG.WEEK_START, 'monday');
+  assert.equal(elements['week-start'].value, 'monday');
+  assert.equal(saved.get('guidearr.weekStart'), 'monday');
+  assert.equal(api.VIEW_STATES.tv.selDay, null);
+  assert.equal(api.VIEW_STATES.movies.selDay, null);
+  assert.ok(api.VIEW_STATES.tv.nets.has('hbo'));
+  assert.ok(api.VIEW_STATES.tv.genres.has('drama'));
+  assert.match(elements.app.innerHTML, /Episode 2026-12-07/);
+  assert.match(elements.app.innerHTML, /Episode 2026-12-13/);
+  assert.doesNotMatch(elements.app.innerHTML, /Episode 2026-12-06|Episode 2026-12-14/);
+  assert.match(elements.tabs.innerHTML, /data-tab="week">This Week<span class="tcnt">2</);
+
+  await api.setView('movies');
+  assert.match(elements.sidebar.innerHTML, /data-day="2026-12-07"/);
+  assert.match(elements.sidebar.innerHTML, /data-day="2026-12-13"/);
+  assert.doesNotMatch(elements.sidebar.innerHTML, /data-day="2026-12-06"|data-day="2026-12-14"/);
+  assert.ok(api.VIEW_STATES.movies.genres.has('drama'));
+  assert.match(elements.tabs.innerHTML, /data-tab="week">This Week<span class="tcnt">2</);
+  api.setTab('nextweek');
+  assert.match(elements.sidebar.innerHTML, /data-day="2026-12-14"/);
+  assert.deepEqual(requests, requestsBefore);
+});
+
 test('week-start dropdown offers Today and all seven weekdays', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   const select = html.match(/<select id="week-start">([\s\S]*?)<\/select>/)[1];
