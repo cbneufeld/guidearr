@@ -2,15 +2,11 @@
 import { groupSchedule, statusLabel, episodeMatchesFilters } from "/schedule.js";
 import { networkBrand } from "/networks.js";
 import { RELEASE_TYPES, groupMovieSchedule, filteredMovieDays, movieSections, movieDetail, createMovieDemo } from "/movies.js";
-import { browserTimeZone, zonedDayKey, addCalendarDays, calendarDayLabel, formatInZone, formatClock, zoneDescription, tabDateRange, WEEK_START_DAYS } from "/timezone.js";
+import { browserTimeZone, zonedDayKey, addCalendarDays, calendarDayLabel, formatInZone, formatClock, zoneDescription, tabDateRange } from "/timezone.js";
 
 const WEEK_START_KEY = "guidearr.weekStart";
-const isWeekStart = value => value === "today" || WEEK_START_DAYS.includes(value);
 function savedWeekStart() {
-  try {
-    const value = globalThis.localStorage?.getItem(WEEK_START_KEY);
-    return isWeekStart(value) ? value : "today";
-  }
+  try { return globalThis.localStorage?.getItem(WEEK_START_KEY) === "sunday" ? "sunday" : "today"; }
   catch { return "today"; }
 }
 const CONFIG = { DEMO: false, DAYS_PAST: 6, DAYS_AHEAD: 28, USE_24H: true, TIME_ZONE: browserTimeZone(), WEEK_START: savedWeekStart() };
@@ -350,7 +346,7 @@ function tabLabel(tab) {
 }
 
 function setWeekStart(value) {
-  if (!isWeekStart(value)) return;
+  if (!["sunday", "today"].includes(value)) return;
   CONFIG.WEEK_START = value;
   $weekStart.value = value;
   try { globalThis.localStorage?.setItem(WEEK_START_KEY, value); }

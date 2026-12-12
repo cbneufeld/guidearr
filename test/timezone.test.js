@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   browserTimeZone, zonedDayKey, addCalendarDays, calendarDate, calendarDayLabel,
-  formatClock, zoneDescription, tabDateRange, WEEK_START_DAYS
+  formatClock, zoneDescription, tabDateRange
 } from '../public/timezone.js';
 import { groupSchedule } from '../public/schedule.js';
 import { groupMovieSchedule, movieDetail, movieStatusLabel } from '../public/movies.js';
@@ -41,32 +41,6 @@ test('Sunday anchoring follows the viewer day even when UTC is already Monday', 
   assert.deepEqual(tabDateRange('week', { ...options, TIME_ZONE: 'America/New_York' }, now), ['2026-12-06', '2026-12-12']);
   assert.deepEqual(tabDateRange('week', { ...options, TIME_ZONE: 'Asia/Tokyo' }, now), ['2026-12-06', '2026-12-12']);
   assert.deepEqual(tabDateRange('week', { ...options, WEEK_START: 'today', TIME_ZONE: 'Asia/Tokyo' }, now), ['2026-12-07', '2026-12-13']);
-});
-
-test('every weekday anchors seven-day periods for each day of its week across calendar boundaries', () => {
-  for (const sunday of ['2026-03-08', '2026-11-01', '2026-12-27', '2028-02-27']) {
-    for (const [index, WEEK_START] of WEEK_START_DAYS.entries()) {
-      const start = addCalendarDays(sunday, index);
-      for (let offset = 0; offset < 7; offset++) {
-        const today = addCalendarDays(start, offset);
-        const now = instant(`${today}T12:00:00Z`);
-        const options = { ...config, TIME_ZONE: 'America/New_York', WEEK_START };
-        assert.deepEqual(tabDateRange('week', options, now), [start, addCalendarDays(start, 6)]);
-        assert.deepEqual(tabDateRange('nextweek', options, now), [addCalendarDays(start, 7), addCalendarDays(start, 13)]);
-        assert.deepEqual(tabDateRange('later', options, now), [addCalendarDays(start, 14), addCalendarDays(today, 28)]);
-      }
-    }
-  }
-});
-
-test('Monday starts follow the viewer date and invalid preferences fall back to Today', () => {
-  const now = instant('2026-12-07T02:00:00Z');
-  const options = { ...config, WEEK_START: 'monday' };
-  assert.deepEqual(tabDateRange('week', { ...options, TIME_ZONE: 'America/New_York' }, now), ['2026-11-30', '2026-12-06']);
-  assert.deepEqual(tabDateRange('week', { ...options, TIME_ZONE: 'Asia/Tokyo' }, now), ['2026-12-07', '2026-12-13']);
-  for (const WEEK_START of [undefined, null, '', 'invalid', 'toString', 'MONDAY']) {
-    assert.deepEqual(tabDateRange('week', { ...config, WEEK_START, TIME_ZONE: 'UTC' }, now), ['2026-12-07', '2026-12-13']);
-  }
 });
 
 test('the same UTC air instant groups into different local days for different viewers', () => {

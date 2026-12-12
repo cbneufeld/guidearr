@@ -5,7 +5,7 @@ A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upco
 ## Features
 
 - **TV Shows and Movies:** separate views with rolling date ranges and independent filters.
-- **Week starts:** choose Today for rolling seven-day periods or any weekday for calendar weeks starting on that day. The dropdown applies to both views and remembers your choice in this browser when local storage is available.
+- **Week starts:** choose Today for rolling seven-day periods or Sunday for Sunday–Saturday calendar weeks. The dropdown applies to both views and remembers your choice in this browser when local storage is available.
 - **Episode and movie details:** posters, full descriptions, air/release dates, runtime, genres, and other available metadata.
 - **Acquisition status:** in library, grabbed/queued, downloading, waiting to import, needs attention, or waiting for release.
 - **Compact sidebars:** collapsible, scrollable text filters for TV networks/streamers and genres; movie release types and genres.
@@ -13,15 +13,15 @@ A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upco
 - **Manual refresh:** schedules load when a view is first opened and when Refresh is clicked. Switching back to a loaded view reuses its snapshot; there is no background polling.
 - **Private upstream connections:** API keys, Sonarr/Radarr addresses, and poster requests stay server-side.
 
-The calendar starts today by default, or on the most recent occurrence of your selected weekday, and extends up to 28 days ahead. The first two tabs cover consecutive seven-day periods; Later contains the remaining dates. Movies show Digital and Physical releases by default, with Cinema available as an additional filter. One movie can appear on several release dates; counts represent release events, not unique movies.
+The calendar starts today by default, or on the most recent Sunday when selected, and extends up to 28 days ahead. The first two tabs cover consecutive seven-day periods; Later contains the remaining dates. Movies show Digital and Physical releases by default, with Cinema available as an additional filter. One movie can appear on several release dates; counts represent release events, not unique movies.
 
 ### Calendar preferences
 
 Use **Week starts** beside the date tabs:
 
 - **Today** (default): **Next 7 Days** starts on the current local day; **Following 7 Days** covers the next seven.
-- **Sunday through Saturday**: choose any weekday. **This Week** starts on its most recent occurrence, including earlier days; **Next Week** covers the following seven days. For example, Monday gives Monday–Sunday weeks, while Saturday gives Saturday–Friday weeks.
-- **Later** covers the remaining dates through 28 days ahead in every mode.
+- **Sunday**: **This Week** covers the current Sunday–Saturday week, including earlier days; **Next Week** covers the following Sunday–Saturday.
+- **Later** covers the remaining dates through 28 days ahead in either mode.
 
 Changing the preference updates cards, day lists, and counts without refetching schedules. Network, genre, and release-type filters are preserved; selected days are cleared in both views. The preference is per browser, not a server setting. If browser storage is blocked, the dropdown still works for the current page, but the choice is not remembered after reloading.
 

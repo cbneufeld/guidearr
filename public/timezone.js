@@ -1,5 +1,4 @@
 const dayFormatters = new Map();
-export const WEEK_START_DAYS = Object.freeze(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']);
 
 export function browserTimeZone(intl = Intl) {
   try {
@@ -60,9 +59,8 @@ export function zoneDescription(timeZone, date = new Date()) {
 
 export function tabDateRange(tab, config, now = new Date()) {
   const today = zonedDayKey(now, config.TIME_ZONE || browserTimeZone());
-  const weekday = WEEK_START_DAYS.indexOf(config.WEEK_START);
-  const start = weekday === -1 ? today
-    : addCalendarDays(today, -((calendarDate(today).getUTCDay() - weekday + 7) % 7));
+  const start = config.WEEK_START === 'sunday'
+    ? addCalendarDays(today, -calendarDate(today).getUTCDay()) : today;
   const offsets = {
     week: [0, 6], nextweek: [7, 13]
   }[tab];

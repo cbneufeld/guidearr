@@ -433,44 +433,11 @@ test('week-start dropdown filters TV and Movies, updates labels/counts, and pres
   assert.ok(api.VIEW_STATES.tv.nets.has('hbo'));
   assert.ok(api.VIEW_STATES.tv.genres.has('drama'));
   assert.equal(requests, 3);
-  api.setTab('week');
-  for (const [weekday, start] of [
-    ['monday', '2026-12-07'], ['tuesday', '2026-12-08'], ['wednesday', '2026-12-09'],
-    ['thursday', '2026-12-10'], ['friday', '2026-12-11'], ['saturday', '2026-12-12']
-  ]) {
-    change(weekday);
-    const end = timezoneUI.addCalendarDays(start, 6);
-    assert.match(elements.tabs.innerHTML, /This Week/);
-    assert.match(elements.tabs.innerHTML, /class="tcnt">7</);
-    assert.ok(elements.app.innerHTML.includes(`Episode ${start}`));
-    assert.ok(elements.app.innerHTML.includes(`Episode ${end}`));
-    assert.ok(!elements.app.innerHTML.includes(`Episode ${timezoneUI.addCalendarDays(end, 1)}`));
-    await api.setView('movies');
-    assert.ok(elements.sidebar.innerHTML.includes(`data-day="${start}"`));
-    assert.ok(elements.sidebar.innerHTML.includes(`data-day="${end}"`));
-    assert.ok(!elements.sidebar.innerHTML.includes(`data-day="${timezoneUI.addCalendarDays(end, 1)}"`));
-    assert.match(elements.tabs.innerHTML, /class="tcnt">7</);
-    await api.setView('tv');
-    const reloaded = await ui({ storage });
-    assert.equal(reloaded.api.CONFIG.WEEK_START, weekday);
-    assert.equal(reloaded.elements['week-start'].value, weekday);
-    assert.ok(api.VIEW_STATES.tv.nets.has('hbo'));
-    assert.ok(api.VIEW_STATES.tv.genres.has('drama'));
-    assert.equal(requests, 3);
-  }
-  change('sunday');
   const restored = await ui({ storage });
   assert.equal(restored.api.CONFIG.WEEK_START, 'sunday');
   assert.equal(restored.elements['week-start'].value, 'sunday');
   change('invalid');
   assert.equal(api.CONFIG.WEEK_START, 'sunday');
-});
-
-test('week-start dropdown offers Today and all seven weekdays', async () => {
-  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
-  const select = html.match(/<select id="week-start">([\s\S]*?)<\/select>/)[1];
-  assert.deepEqual([...select.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]),
-    ['today', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']);
 });
 
 test('invalid or unavailable browser storage does not break the week-start control', async () => {
