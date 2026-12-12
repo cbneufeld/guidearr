@@ -71,6 +71,17 @@ docker pull ghcr.io/cbneufeld/guidearr:latest
 
 Pulling does not start or update a running container. For subsequent upgrades, repeat `pull` followed by `up -d --wait`. Your `.env` remains on the device and is not part of the image. To pin a version instead of following `latest`, set `GUIDEARR_TAG` in `.env` to an existing published tag, such as `1.0.0` after release tag `v1.0.0` has been published, or `sha-` followed by a full published commit hash.
 
+Two rolling image channels are available after their respective branches have published successfully:
+
+- **`latest`** follows `main` and is the default deployment channel.
+- **`develop`** follows the `develop` branch for testing changes before they reach `main`.
+
+To use the development channel, set `GUIDEARR_TAG=develop` in `.env`, then repeat the Compose `pull` and `up -d --wait` commands. Set it to `latest` to switch back. To download the development image alone:
+
+```sh
+docker pull ghcr.io/cbneufeld/guidearr:develop
+```
+
 To preview the downloaded image without upstream connections, run:
 
 ```sh
@@ -238,11 +249,12 @@ No `npm install` is needed for the application or its unit tests.
 
 ### Image publishing
 
-`.github/workflows/docker-publish.yml` runs syntax checks and unit tests on pull requests to `main`, pushes to `main`, version-tag pushes (`v*`), and manual runs. After tests pass, trusted main/version-tag runs publish `linux/amd64` and `linux/arm64` images to GitHub Container Registry:
+`.github/workflows/docker-publish.yml` runs syntax checks and unit tests on pull requests to `main` or `develop`, pushes to either branch, version-tag pushes (`v*`), and manual runs. After tests pass, trusted main/develop/version-tag runs publish `linux/amd64` and `linux/arm64` images to GitHub Container Registry:
 
 - **`latest`** tracks successful builds of `main`.
+- **`develop`** tracks successful builds of `develop`, without changing `latest`.
 - **`sha-<full-commit-hash>`** identifies a published source revision.
-- Semantic version tags such as **`v1.0.0`** publish image tags **`1.0.0`** and **`1.0`**. Version-tag builds do not move `latest`.
+- Semantic version tags such as **`v1.0.0`** publish image tags **`1.0.0`** and **`1.0`**. Version-tag builds do not move either rolling channel.
 
 The workflow uses GitHub's automatically provided `GITHUB_TOKEN` with package-write permission only in the publishing job. No Docker Hub account, personal access token, Sonarr/Radarr credentials, or custom repository secret is required. Pull-request runs only test the app and cannot publish. Action references are pinned to immutable commits. The image build uses the existing `.dockerignore` allowlist to exclude private configuration and unrelated files.
 
@@ -252,7 +264,7 @@ For the first publication:
 2. Under your GitHub profile's **Packages**, open the `guidearr` container package and its **Package settings**. Change the package visibility to **Public**. A public source repository does not automatically make its container package public.
 3. Verify anonymous access with `docker pull ghcr.io/cbneufeld/guidearr:latest`.
 
-If an existing package rejects publication, grant this repository access under the package's **Manage Actions access** settings. A private package requires registry authentication to pull; changing it to public enables anonymous downloads. To retry a build, use the workflow's **Run workflow** button on `main`.
+If an existing package rejects publication, grant this repository access under the package's **Manage Actions access** settings. A private package requires registry authentication to pull; changing it to public enables anonymous downloads. To retry a build, use the workflow's **Run workflow** button and select `main` or `develop` for the desired channel. The `develop` branch must contain this workflow before pushes to it can publish the development image.
 
 ### macOS with Colima
 
