@@ -253,10 +253,27 @@ No `npm install` is needed for the application or its unit tests.
 
 - **`latest`** tracks successful builds of `main`.
 - **`develop`** tracks successful builds of `develop`, without changing `latest`.
+- **Numbered development builds**, such as **`0.2.1-alpha.42`**, identify a particular workflow run alongside the moving `develop` tag.
 - **`sha-<full-commit-hash>`** identifies a published source revision.
 - Semantic version tags such as **`v1.0.0`** publish image tags **`1.0.0`** and **`1.0`**. Version-tag builds do not move either rolling channel.
 
 The workflow uses GitHub's automatically provided `GITHUB_TOKEN` with package-write permission only in the publishing job. No Docker Hub account, personal access token, Sonarr/Radarr credentials, or custom repository secret is required. Pull-request runs only test the app and cannot publish. Action references are pinned to immutable commits. The image build uses the existing `.dockerignore` allowlist to exclude private configuration and unrelated files.
+
+#### Automatic development versions
+
+Each successful build of `develop` gets a version derived from the base in `package.json` and GitHub's workflow run number. With base `0.2.1-alpha`, run 42 publishes both `:develop` and `:0.2.1-alpha.42`, plus the existing SHA tag. Rerun attempt 2 publishes `:0.2.1-alpha.42.2` instead of replacing the original numbered tag. Manual runs on `develop` also receive numbered versions. Run numbers are workflow-wide, so gaps between development build numbers are normal.
+
+The workflow updates `package.json` **only in its build workspace**, before Docker copies it into the image, and sets the `org.opencontainers.image.version` image label to the same version. It does not commit a bump, create a Git tag, or change the base version in your checkout. `main` and explicit release builds retain the source package version and their existing image-channel behavior.
+
+Minor/patch changes remain intentional: edit the source version when moving to a new development series or release. For a base without a prerelease suffix, such as `0.3.0`, development builds use `0.3.0-dev.42`. Build metadata (`+...`) is omitted from generated development versions because Docker tags cannot contain `+`.
+
+To deploy a particular development build, use its published tag directly, for example `image: ghcr.io/cbneufeld/guidearr:0.2.1-alpha.42`, then pull and recreate the container. To check the version inside a running container:
+
+```sh
+docker exec guidearr node -p "require('./package.json').version"
+```
+
+`scripts/build-version.mjs` implements version generation and is covered by unit and isolated-workspace tests. It runs only during publishing; no version environment variable is needed in your deployment `.env`.
 
 For the first publication:
 
@@ -301,6 +318,7 @@ To run these checks inside the application image without installing Node on the 
 docker compose -f compose.yaml build
 docker compose -f compose.yaml run --rm --no-deps \
   --volume "$PWD/test:/app/test:ro" \
+  --volume "$PWD/scripts:/app/scripts:ro" \
   guidearr sh -c 'npm run check && npm test'
 ```
 
