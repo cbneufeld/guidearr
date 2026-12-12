@@ -4,17 +4,59 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Guidearr — TV Shows &amp; Movies</title>
+<script src="/theme.js"></script>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
 <div class="topbar">
   <div class="tb-row">
-    <div class="logo"><span class="dot">📺</span> Guide<em>arr</em></div>
+    <div class="logo"><span class="dot" aria-hidden="true">📺</span><span>Guide<em>arr</em></span></div>
     <span class="demo-badge" id="mode" hidden>Demo mode</span>
     <div class="range"><span id="range"></span><span id="time-zone" role="status"></span></div>
-    <button class="refresh" id="refresh">↻ Refresh</button>
   </div>
+  <aside class="appearance-controls" aria-label="Guide controls">
+    <div class="control-actions">
+      <button type="button" class="refresh control-button" id="refresh" aria-label="Refresh" title="Refresh schedule">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+        </svg>
+      </button>
+      <button type="button" class="control-button" id="palette-toggle" aria-label="Change colour palette" title="Change colour palette" aria-expanded="false" aria-controls="palette-panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 1.8-4.2 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3A8.2 8.2 0 0 0 12 3Z"></path>
+          <circle cx="7.5" cy="10" r=".8"></circle><circle cx="11" cy="7" r=".8"></circle><circle cx="15.5" cy="8" r=".8"></circle><circle cx="7.5" cy="14.5" r=".8"></circle>
+        </svg>
+      </button>
+    </div>
+    <section id="palette-panel" class="palette-panel" aria-label="Colour palette" hidden>
+      <p class="palette-heading">Colour palette</p>
+      <div class="palette-options" role="group" aria-label="Accent colours">
+        <button type="button" class="palette-option" data-palette="violet" aria-label="Violet" title="Violet" aria-pressed="true"><span class="palette-swatch swatch-violet" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="indigo" aria-label="Indigo" title="Indigo" aria-pressed="false"><span class="palette-swatch swatch-indigo" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="ocean" aria-label="Ocean" title="Ocean" aria-pressed="false"><span class="palette-swatch swatch-ocean" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="sky" aria-label="Sky" title="Sky" aria-pressed="false"><span class="palette-swatch swatch-sky" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="teal" aria-label="Teal" title="Teal" aria-pressed="false"><span class="palette-swatch swatch-teal" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="forest" aria-label="Forest" title="Forest" aria-pressed="false"><span class="palette-swatch swatch-forest" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="lime" aria-label="Lime" title="Lime" aria-pressed="false"><span class="palette-swatch swatch-lime" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="amber" aria-label="Amber" title="Amber" aria-pressed="false"><span class="palette-swatch swatch-amber" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="orange" aria-label="Orange" title="Orange" aria-pressed="false"><span class="palette-swatch swatch-orange" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="coral" aria-label="Coral" title="Coral" aria-pressed="false"><span class="palette-swatch swatch-coral" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="rose" aria-label="Rose" title="Rose" aria-pressed="false"><span class="palette-swatch swatch-rose" aria-hidden="true"></span></button>
+        <button type="button" class="palette-option" data-palette="slate" aria-label="Slate" title="Slate" aria-pressed="false"><span class="palette-swatch swatch-slate" aria-hidden="true"></span></button>
+      </div>
+    </section>
+    <button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="false" aria-label="Daylight mode">
+      <svg class="theme-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+      </svg>
+      <span class="theme-track" aria-hidden="true"></span>
+      <svg class="theme-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+      </svg>
+    </button>
+  </aside>
   <nav class="media-tabs" id="media-tabs" aria-label="Media type">
     <button type="button" class="media-tab active" data-view="tv" aria-pressed="true">TV Shows</button>
     <button type="button" class="media-tab" data-view="movies" aria-pressed="false">Movies</button>
@@ -38,6 +80,10 @@
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main" id="app"></main>
 </div>
+
+<footer class="page-footer" aria-label="Build information">
+  <a id="build-info" class="build-info" href="https://github.com/cbneufeld/guidearr" target="_blank" rel="noopener noreferrer">Guidearr on GitHub</a>
+</footer>
 
 <dialog id="episode-dialog" class="episode-dialog" aria-labelledby="episode-title" aria-describedby="episode-summary">
   <button type="button" id="episode-close" class="detail-close" aria-label="Close episode details" autofocus>×</button>

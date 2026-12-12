@@ -44,6 +44,14 @@ export async function readConfig(env = process.env) {
   };
 }
 
+export function publicBuildInfo(version, buildDate) {
+  return {
+    version: typeof version === 'string' && version.length <= 128 && version.trim() === version &&
+      /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version) ? version : 'development',
+    buildDate: typeof buildDate === 'string' && movieReleaseDate(buildDate) === buildDate ? buildDate : null
+  };
+}
+
 export function queueStatus(q) {
   const state = String(q.trackedDownloadState || '').toLowerCase();
   const status = String(q.status || '').toLowerCase();
@@ -311,6 +319,7 @@ const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/guidearr.html', ['index.html', 'text/html; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
+  ['/theme.js', ['theme.js', 'text/javascript; charset=utf-8']],
   ['/schedule.js', ['schedule.js', 'text/javascript; charset=utf-8']],
   ['/networks.js', ['networks.js', 'text/javascript; charset=utf-8']],
   ['/networks.svg', ['networks.svg', 'image/svg+xml']],
@@ -320,6 +329,11 @@ const assets = new Map([
 ]);
 
 export async function createApp(config, service = createSonarrService(config), radarrService = createRadarrService(config)) {
+  const pkg = JSON.parse(await readFile(new URL('./package.json', import.meta.url), 'utf8'));
+  let build = {};
+  try { build = JSON.parse(await readFile(new URL('./build-info.json', import.meta.url), 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  const info = publicBuildInfo(pkg.version, build.buildDate);
   const files = new Map(await Promise.all([...assets].map(async ([route, [file, type]]) =>
     [route, { type, bytes: await readFile(new URL(`./public/${file}`, import.meta.url)) }]
   )));
@@ -346,6 +360,7 @@ export async function createApp(config, service = createSonarrService(config), r
       // Match raw paths, not decoded/normalized filesystem paths; no query parameters accepted.
       const path = req.url;
       if (path === '/healthz') return send(200, { ok: true });
+      if (path === '/api/info') return send(200, info);
       if (path === '/api/mode') return send(200, { demo: config.demo, moviesConfigured: config.demo || Boolean(radarrService) });
       const asset = files.get(path);
       if (asset) return send(200, asset.bytes, asset.type);
