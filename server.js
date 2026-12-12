@@ -316,6 +316,10 @@ function createMediaService(config, clock, movies) {
 }
 
 const assets = new Map([
+  ['/favicon.ico', ['guidearr.ico', 'image/x-icon']],
+  ['/guidearr.ico', ['guidearr.ico', 'image/x-icon']],
+  ['/guidearr.png', ['guidearr.png', 'image/png']],
+  ...[16, 32, 64, 128, 180].map(size => [`/guidearr-${size}.png`, [`guidearr-${size}.png`, 'image/png']]),
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/guidearr.html', ['index.html', 'text/html; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],

@@ -71,10 +71,7 @@
   }
   .tb-row { width: 100%; display: flex; align-items: center; gap: 14px; padding-bottom: 10px; }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: .2px; }
-  .logo .dot {
-    width: 28px; height: 28px; border-radius: 8px; background: var(--accent);
-    display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
-  }
+  .logo-icon { display: block; width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
   .logo em { font-style: normal; color: var(--accent-2); }
   .demo-badge {
     font-size: 10.5px; font-weight: 800; letter-spacing: .8px; color: var(--gold);

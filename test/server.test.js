@@ -49,6 +49,21 @@ test('build info endpoint is read-only, independent of upstreams, and exposes on
   assert.equal(f.requests.length, 0);
 });
 
+test('branding icons are served as local binary assets without upstream requests', async t => {
+  const f = await fixture(t);
+  const origin = await listen(t, await createApp(f.config, f.service));
+  for (const path of ['/favicon.ico', '/guidearr.ico', '/guidearr.png',
+    ...[16, 32, 64, 128, 180].map(size => `/guidearr-${size}.png`)]) {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('content-type'), path.endsWith('.png') ? 'image/png' : 'image/x-icon');
+    assert.ok((await response.arrayBuffer()).byteLength > 100);
+  }
+  assert.equal(f.requests.length, 0);
+  assert.equal((await fetch(origin + '/guidearr.jpeg')).status, 404);
+  assert.equal((await fetch(origin + '/guidearr-64.png?url=http://private')).status, 404);
+});
+
 test('Sonarr requests retain enough history for a full Sunday-start week', async t => {
   const f = await fixture(t, { calendar: [
     episode(1, { airDateUtc: '2026-12-02T00:00:00Z' }),

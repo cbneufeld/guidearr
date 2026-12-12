@@ -1,4 +1,8 @@
-# Guidearr
+<p align="center">
+  <img src="public/guidearr.png" alt="Guidearr logo" width="112" height="112">
+</p>
+
+<h1 align="center">Guidearr</h1>
 
 A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upcoming releases, check acquisition status, and open detailed cards without giving visitors direct access to your media managers.
 
@@ -9,6 +13,7 @@ A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upco
 - **Dark and daylight modes:** use the top-right switch to change the full guide's appearance. Dark is the default; your choice is remembered in this browser when storage is available.
 - **Colour palettes:** the palette icon opens 12 colour-square accent choices, remembered independently of dark/daylight mode.
 - **Build information:** a static footer at the bottom of the guide shows the version and UTC build date, linked to the Guidearr GitHub repository.
+- **Guidearr branding:** a transparent header logo, multi-size favicon, and Apple touch icon share the project artwork.
 - **Episode and movie details:** posters, full descriptions, air/release dates, runtime, genres, and other available metadata.
 - **Acquisition status:** in library, grabbed/queued, downloading, waiting to import, needs attention, or waiting for release.
 - **Compact sidebars:** collapsible, scrollable text filters for TV networks/streamers and genres; movie release types and genres.
@@ -402,6 +407,10 @@ Do not paste `.env`, API keys, `docker inspect` output, or resolved `docker comp
 - `guidearr.html`, if present locally: original UI prototype, intentionally untracked and never deployed.
 
 ## License and artwork
+
+The repository's social preview banner is [`artwork/guidearr-social-preview.png`](artwork/guidearr-social-preview.png), a 1280×640 PNG under 1 MB. Upload it in **Settings → Social preview → Edit → Upload an image** on GitHub. This setting is separate from the README logo and must be applied on GitHub. Regenerate the banner with `python scripts/generate-social-preview.py` in a development environment with Pillow installed.
+
+The Guidearr header logo and browser icons are generated from the maintainer-supplied artwork. The transparent master is `public/guidearr.png`; header and favicon variants use the `guidearr` filename prefix. To regenerate them from the original JPEG, run `python scripts/generate-icons.py /path/to/guidearr.jpeg` in a development environment with Pillow installed. This is optional image tooling, not an application/runtime dependency. The generator removes only edge-connected light background and preserves the enclosed white ring.
 
 Guidearr is licensed under the [GNU GPL version 3](LICENSE).
 

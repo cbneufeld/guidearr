@@ -28,6 +28,8 @@ try {
   await page.locator('.card').first().waitFor();
   await page.waitForLoadState('networkidle');
   assert.equal(await page.locator('.logo > span').last().innerText(), 'Guidearr');
+  assert.ok(await page.locator('.logo-icon').evaluate(img => img.complete && img.naturalWidth > 0));
+  assert.equal(await page.locator('link[rel="icon"][sizes="32x32"]').getAttribute('href'), '/guidearr-32.png');
   const toggle = page.getByRole('switch', { name: 'Daylight mode' });
   const link = page.locator('#build-info');
   const paletteToggle = page.getByRole('button', { name: 'Change colour palette' });
