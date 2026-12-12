@@ -59,8 +59,11 @@ export function zoneDescription(timeZone, date = new Date()) {
 
 export function tabDateRange(tab, config, now = new Date()) {
   const today = zonedDayKey(now, config.TIME_ZONE || browserTimeZone());
+  const start = config.WEEK_START === 'sunday'
+    ? addCalendarDays(today, -calendarDate(today).getUTCDay()) : today;
   const offsets = {
-    week: [-config.DAYS_PAST, 6], nextweek: [7, 13], later: [14, config.DAYS_AHEAD]
-  }[tab] || [0, config.DAYS_AHEAD];
-  return offsets.map(offset => addCalendarDays(today, offset));
+    week: [0, 6], nextweek: [7, 13]
+  }[tab];
+  if (offsets) return offsets.map(offset => addCalendarDays(start, offset));
+  return [addCalendarDays(start, tab === 'later' ? 14 : 0), addCalendarDays(today, config.DAYS_AHEAD)];
 }

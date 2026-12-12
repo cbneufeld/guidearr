@@ -4,7 +4,12 @@ import { networkBrand } from "/networks.js";
 import { RELEASE_TYPES, groupMovieSchedule, filteredMovieDays, movieSections, movieDetail, createMovieDemo } from "/movies.js";
 import { browserTimeZone, zonedDayKey, addCalendarDays, calendarDayLabel, formatInZone, formatClock, zoneDescription, tabDateRange } from "/timezone.js";
 
-const CONFIG = { DEMO: false, DAYS_PAST: 1, DAYS_AHEAD: 28, USE_24H: true, TIME_ZONE: browserTimeZone() };
+const WEEK_START_KEY = "guidearr.weekStart";
+function savedWeekStart() {
+  try { return globalThis.localStorage?.getItem(WEEK_START_KEY) === "sunday" ? "sunday" : "today"; }
+  catch { return "today"; }
+}
+const CONFIG = { DEMO: false, DAYS_PAST: 6, DAYS_AHEAD: 28, USE_24H: true, TIME_ZONE: browserTimeZone(), WEEK_START: savedWeekStart() };
 let viewerDay = zonedDayKey(new Date(), CONFIG.TIME_ZONE);
 
 const $app = document.getElementById("app");
@@ -13,6 +18,8 @@ const $tabs = document.getElementById("tabs");
 const $dialog = document.getElementById("episode-dialog");
 const $detail = document.getElementById("episode-detail");
 const $mediaTabs = document.getElementById("media-tabs");
+const $weekStart = document.getElementById("week-start");
+$weekStart.value = CONFIG.WEEK_START;
 const fmtTime = d => formatClock(d, CONFIG.TIME_ZONE, CONFIG.USE_24H);
 
 let STATE = { tab: "week", selDay: null, nets: new Set(), genres: new Set(),
@@ -334,7 +341,20 @@ function tabRange(tab) {
   return tabDateRange(tab, CONFIG);
 }
 function tabLabel(tab) {
-  return { week: "This Week", nextweek: "Next Week", later: "Later this Month" }[tab] || "Period";
+  const rolling = CONFIG.WEEK_START === "today";
+  return { week: rolling ? "Next 7 Days" : "This Week", nextweek: rolling ? "Following 7 Days" : "Next Week", later: "Later" }[tab] || "Period";
+}
+
+function setWeekStart(value) {
+  if (!["sunday", "today"].includes(value)) return;
+  CONFIG.WEEK_START = value;
+  $weekStart.value = value;
+  try { globalThis.localStorage?.setItem(WEEK_START_KEY, value); }
+  catch { /* The control still works when browser storage is unavailable. */ }
+  for (const state of Object.values(VIEW_STATES)) state.selDay = null;
+  closeEpisode();
+  syncTimeZone();
+  if (DATA) render(DATA.days, DATA.networks);
 }
 
 /* ---------------- rendering ---------------- */
@@ -616,6 +636,7 @@ function toggleNet(lower) {
 function clearNets() { STATE.nets.clear(); render(DATA.days, DATA.networks); }
 
 document.getElementById("refresh").addEventListener("click", load);
+$weekStart.addEventListener("change", event => setWeekStart(event.target.value));
 $mediaTabs.addEventListener("click", event => {
   const button = event.target.closest("[data-view]");
   if (button) setView(button.dataset.view);

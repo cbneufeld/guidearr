@@ -45,6 +45,8 @@ async function viewer(timezoneId, time = '2026-12-09T12:00:00Z', airDates = ['20
     } });
   });
   await page.goto(origin);
+  // Calendar-week mode intentionally includes releases from earlier this week.
+  await page.getByLabel('Week starts').selectOption('sunday');
   await page.locator('.card').first().waitFor();
   return { context, page, requests, errors };
 }

@@ -5,6 +5,7 @@ A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upco
 ## Features
 
 - **TV Shows and Movies:** separate views with rolling date ranges and independent filters.
+- **Week starts:** choose Today for rolling seven-day periods or Sunday for Sunday–Saturday calendar weeks. The dropdown applies to both views and remembers your choice in this browser when local storage is available.
 - **Episode and movie details:** posters, full descriptions, air/release dates, runtime, genres, and other available metadata.
 - **Acquisition status:** in library, grabbed/queued, downloading, waiting to import, needs attention, or waiting for release.
 - **Compact sidebars:** collapsible, scrollable text filters for TV networks/streamers and genres; movie release types and genres.
@@ -12,7 +13,17 @@ A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upco
 - **Manual refresh:** schedules load when a view is first opened and when Refresh is clicked. Switching back to a loaded view reuses its snapshot; there is no background polling.
 - **Private upstream connections:** API keys, Sonarr/Radarr addresses, and poster requests stay server-side.
 
-The calendar includes one previous day and up to 28 days ahead. Movies show Digital and Physical releases by default, with Cinema available as an additional filter. One movie can appear on several release dates; counts represent release events, not unique movies.
+The calendar starts today by default, or on the most recent Sunday when selected, and extends up to 28 days ahead. The first two tabs cover consecutive seven-day periods; Later contains the remaining dates. Movies show Digital and Physical releases by default, with Cinema available as an additional filter. One movie can appear on several release dates; counts represent release events, not unique movies.
+
+### Calendar preferences
+
+Use **Week starts** beside the date tabs:
+
+- **Today** (default): **Next 7 Days** starts on the current local day; **Following 7 Days** covers the next seven.
+- **Sunday**: **This Week** covers the current Sunday–Saturday week, including earlier days; **Next Week** covers the following Sunday–Saturday.
+- **Later** covers the remaining dates through 28 days ahead in either mode.
+
+Changing the preference updates cards, day lists, and counts without refetching schedules. Network, genre, and release-type filters are preserved; selected days are cleared in both views. The preference is per browser, not a server setting. If browser storage is blocked, the dropdown still works for the current page, but the choice is not remembered after reloading.
 
 ## Requirements
 
@@ -34,7 +45,7 @@ cd guidearr
 docker compose -f compose.demo.yaml up --build -d
 ```
 
-Open **http://localhost:3000** on the Docker host. No Sonarr/Radarr credentials are needed.
+Open **http://localhost:3030** on the Docker host. No Sonarr/Radarr credentials are needed.
 
 Stop the demo before starting the live service because they use the same port:
 
@@ -94,7 +105,7 @@ docker compose -f compose.yaml up --build -d
 docker compose -f compose.yaml ps
 ```
 
-Visit **http://localhost:3000**. The demo badge should be absent. Open Movies to check the Radarr connection.
+Visit **http://localhost:3030**. The demo badge should be absent. Open Movies to check the Radarr connection.
 
 After editing `.env`, recreate the service so Docker loads the changed values:
 
@@ -103,6 +114,8 @@ docker compose -f compose.yaml up -d
 ```
 
 A plain `docker compose restart` does **not** reload environment values. After source changes, include `--build`.
+
+When upgrading from a checkout using port 3000 or 3050, rebuild/recreate the service and use port **3030** instead. Update any existing reverse-proxy upstream to match; the bundled nginx example already uses 3030.
 
 ### Configuration notes
 
@@ -120,7 +133,7 @@ Use this arrangement:
 
 1. Point a hostname such as `guide.example.com` at the reverse proxy. Use dynamic DNS if your public IP changes.
 2. Obtain a trusted TLS certificate and automate its renewal.
-3. Expose only the reverse proxy's ports **80/443**. Do not forward Guidearr's port **3000**, Sonarr's **8989**, or Radarr's **7878** to the internet.
+3. Expose only the reverse proxy's ports **80/443**. Do not forward Guidearr's port **3030**, Sonarr's **8989**, or Radarr's **7878** to the internet.
 4. Apply request/connection limits at the proxy. Keep Sonarr/Radarr authentication enabled and their management interfaces private.
 
 ### nginx on the Docker host
@@ -130,7 +143,7 @@ Use this arrangement:
 - Replace every `guide.example.com` and both certificate paths.
 - Provision certificates **before** enabling the HTTPS configuration. nginx cannot start with nonexistent certificate files.
 - Install it within nginx's `http {}` context, commonly through `/etc/nginx/conf.d/`.
-- Keep its upstream as `http://127.0.0.1:3000` when nginx runs directly on the same host.
+- Keep its upstream as `http://127.0.0.1:3030` when nginx runs directly on the same host.
 - Configure certificate renewal to reload nginx after successful renewal.
 
 On a typical systemd Linux server, validate and reload after installing the configuration:
@@ -144,7 +157,7 @@ If using Certbot's standalone certificate method, port 80 must be temporarily av
 
 ### Containerized or NAS-managed reverse proxy
 
-Attach the proxy and Guidearr to a shared Docker network and use **`http://guidearr:3000`** as the upstream. Remove Guidearr's host `ports` mapping when the proxy reaches it through that network. Do not use loopback from another container: it points back to the proxy container.
+Attach the proxy and Guidearr to a shared Docker network and use **`http://guidearr:3030`** as the upstream. Remove Guidearr's host `ports` mapping when the proxy reaches it through that network. Do not use loopback from another container: it points back to the proxy container.
 
 Where practical, keep the public proxy network separate from the network containing Sonarr/Radarr; Guidearr can join both. Enable trusted TLS, forced HTTPS, and rate/connection limits in the proxy.
 
@@ -175,7 +188,7 @@ With Node.js 24+ and npm available:
 DEMO=true npm start
 ```
 
-For live development, configure `.env` as above and run `npm start`. The direct Node listener defaults to `127.0.0.1:3000`; the container listens on its internal interface, with Compose restricting the published port to loopback.
+For live development, configure `.env` as above and run `npm start`. The direct Node listener defaults to `127.0.0.1:3030`; the container listens on its internal interface, with Compose restricting the published port to loopback.
 
 No `npm install` is needed for the application or its unit tests.
 
@@ -206,7 +219,7 @@ npm run check
 npm test
 ```
 
-The Node test runner uses mock upstream servers and synthetic metadata. Tests cover privacy filtering, read-only routes, queues/statuses, pagination, caches, failure isolation, timezone/DST behavior, and frontend rendering.
+The Node test runner uses mock upstream servers and synthetic metadata. Tests cover privacy filtering, read-only routes, queues/statuses, pagination, caches, failure isolation, timezone/DST behavior, week-start boundaries and browser preference persistence, and frontend rendering.
 
 To run these checks inside the application image without installing Node on the host:
 
@@ -240,17 +253,26 @@ These scripts start temporary local servers using synthetic data; they do not re
 
 ```sh
 docker compose -f compose.yaml logs --tail=50 guidearr
-curl --fail --silent --show-error http://localhost:3000/healthz
+curl --fail --silent --show-error http://localhost:3030/healthz
 ```
 
 `/healthz` checks the app's listener. To check the actual integrations without printing schedule data:
 
 ```sh
-curl --fail --silent --show-error http://localhost:3000/api/schedule > /dev/null
-curl --fail --silent --show-error http://localhost:3000/api/movies > /dev/null
+curl --fail --silent --show-error http://localhost:3030/api/schedule > /dev/null
+curl --fail --silent --show-error http://localhost:3030/api/movies > /dev/null
 ```
 
 **The schedule is unavailable.** Check the URL, API key, Docker networking, firewall, and any URL base. An HTTP-to-HTTPS redirect must be resolved by configuring the final HTTPS URL. Use a certificate trusted by the Node runtime; do not disable TLS verification.
+
+**Both schedules fail in Colima, but Sonarr/Radarr are reachable from the Mac.** The VM's network path may need recovery, even when Guidearr's container is healthy. Compare host and container connectivity first; an HTTP 401 from an unauthenticated upstream request proves the service is reachable, not that the configured API key works. If connections are refused only inside Colima, restarting the VM can restore connectivity:
+
+```sh
+colima restart
+docker compose -f compose.yaml ps
+```
+
+This briefly interrupts **all containers** in that Colima VM. Guidearr's restart policy should bring it back automatically. Retry both schedule checks above after the restart, then click Refresh or reload Guidearr. If the failure persists, investigate routing, VPN/firewall rules, and DNS rather than changing API keys or disabling TLS checks.
 
 **Movies shows setup guidance.** Set both Radarr variables and recreate the container, then reload the browser.
 

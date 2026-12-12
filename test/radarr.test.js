@@ -15,11 +15,11 @@ const movie = (id, extra = {}) => ({
   physicalRelease: '2026-12-12T00:00:00Z', movieFileId: 0, ...extra
 });
 
-test('Radarr requests cover complete date-only boundary days for viewers on either side of UTC', async t => {
+test('Radarr requests cover Sunday-week history and complete date-only boundary days', async t => {
   const f = await fixture(t);
   await f.service.schedule();
   const request = f.requests.find(request => request.path.endsWith('/calendar'));
-  assert.equal(request.query.get('start'), '2026-12-06T00:00:00.000Z');
+  assert.equal(request.query.get('start'), '2026-11-30T00:00:00.000Z');
   assert.equal(request.query.get('end'), '2027-01-07T23:59:59.999Z');
 });
 

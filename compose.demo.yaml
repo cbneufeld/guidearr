@@ -1,6 +1,6 @@
 # Preview without any Sonarr connection or credentials:
 # docker compose -f compose.demo.yaml up --build -d
-# Visit http://localhost:3000
+# Visit http://localhost:3030
 # Stop with: docker compose -f compose.demo.yaml down
 services:
   guidearr-demo:
@@ -10,7 +10,7 @@ services:
     environment:
       DEMO: "true"
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3030:3030"
     read_only: true
     cap_drop: [ALL]
     security_opt:

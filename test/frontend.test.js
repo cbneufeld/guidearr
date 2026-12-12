@@ -333,7 +333,7 @@ test('all public status codes render fixed safe labels, including stale waiting 
 });
 
 // Lightweight DOM harness for rendering/events. This is not a visual browser test.
-async function ui() {
+async function ui({ storage, now } = {}) {
   const encode = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   class Element {
     innerHTML = '';
@@ -355,18 +355,106 @@ async function ui() {
     contains(element) { return element?.container === this; }
   }
   const elements = Object.fromEntries(['app', 'sidebar', 'tabs', 'refresh', 'range', 'mode',
-    'episode-dialog', 'episode-detail', 'episode-close', 'media-tabs', 'time-zone'].map(id => [id, new Element()]));
+    'episode-dialog', 'episode-detail', 'episode-close', 'media-tabs', 'time-zone', 'week-start'].map(id => [id, new Element()]));
   const source = (await readFile(new URL('../public/app.js', import.meta.url), 'utf8'))
     .replace(/^import .*;$/gm, '').replace(/start\(\);\s*$/, '');
   const context = vm.createContext({
     document: { getElementById: id => elements[id], createElement: () => new Element(), body: new Element() },
     groupSchedule, statusLabel, episodeMatchesFilters, networkBrand, AbortSignal, ...movieUI, ...timezoneUI,
+    localStorage: storage,
+    ...(now ? {
+      Date: class extends Date {
+        constructor(...args) { super(...(args.length ? args : [now])); }
+        static now() { return new Date(now).getTime(); }
+      },
+      browserTimeZone: () => 'UTC',
+      tabDateRange: (tab, options) => timezoneUI.tabDateRange(tab, options, new Date(now)),
+      groupSchedule: (data, options) => groupSchedule(data, options, new Date(now)),
+      groupMovieSchedule: (data, options) => movieUI.groupMovieSchedule(data, options, new Date(now))
+    } : {}),
     setInterval() { throw new Error('Automatic polling must not be scheduled'); },
     fetch: async () => { throw new Error('No mock response'); }
   });
   vm.runInContext(source + '\nglobalThis.ui = { start, load, setView, syncTimeZone, openMovie, openEpisode, closeEpisode, setTab, pickDay, toggleNet, clearNets, CONFIG, VIEW_STATES };', context);
   return { context, elements, api: context.ui };
 }
+
+test('week-start dropdown filters TV and Movies, updates labels/counts, and preserves filters without fetching', async () => {
+  const values = new Map();
+  const storage = { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) };
+  const { context, elements, api } = await ui({ storage, now: '2026-12-12T12:00:00Z' });
+  const dates = Array.from({ length: 35 }, (_, i) => timezoneUI.addCalendarDays('2026-12-06', i));
+  let requests = 0;
+  context.fetch = async path => {
+    requests++;
+    return { ok: true, json: async () => path === '/api/mode' ? { moviesConfigured: true } :
+      path === '/api/movies' ? {
+        movies: [{ id: 1, title: 'Test movie', genres: ['Drama'] }],
+        events: dates.map(date => ({ id: `1:digital:${date}`, movieId: 1, type: 'digital', date }))
+      } : {
+        episodes: dates.map((date, id) => ({ id, title: `Episode ${date}`, airDateUtc: `${date}T12:00:00Z`,
+          series: { title: 'Show', network: 'HBO', genres: ['Drama'] } }))
+      } };
+  };
+  await api.start();
+  assert.equal(elements['week-start'].value, 'today');
+  assert.match(elements.tabs.innerHTML, /Next 7 Days|Following 7 Days/);
+  assert.match(elements.app.innerHTML, /Episode 2026-12-18/);
+  assert.doesNotMatch(elements.app.innerHTML, /Episode 2026-12-11|Episode 2026-12-19/);
+  api.toggleNet('hbo');
+  api.VIEW_STATES.tv.genres.add('drama');
+  api.pickDay('2026-12-12');
+  api.VIEW_STATES.movies.selDay = '2026-12-12';
+  const change = value => elements['week-start'].listeners.change({ target: { value } });
+  change('sunday');
+  assert.equal(values.get('guidearr.weekStart'), 'sunday');
+  assert.equal(api.VIEW_STATES.tv.selDay, null);
+  assert.equal(api.VIEW_STATES.movies.selDay, null);
+  assert.match(elements.tabs.innerHTML, /This Week/);
+  assert.match(elements.tabs.innerHTML, /class="tcnt">7</);
+  assert.match(elements.app.innerHTML, /Episode 2026-12-06/);
+  assert.match(elements.app.innerHTML, /Episode 2026-12-12/);
+  assert.doesNotMatch(elements.app.innerHTML, /Episode 2026-12-13/);
+  api.setTab('nextweek');
+  assert.match(elements.app.innerHTML, /Episode 2026-12-13/);
+  assert.match(elements.app.innerHTML, /Episode 2026-12-19/);
+  change('today');
+  assert.match(elements.app.innerHTML, /Episode 2026-12-25/);
+  assert.doesNotMatch(elements.app.innerHTML, /Episode 2026-12-18/);
+  assert.equal(requests, 2);
+  await api.setView('movies');
+  assert.match(elements.sidebar.innerHTML, /data-day="2026-12-18"/);
+  assert.doesNotMatch(elements.sidebar.innerHTML, /data-day="2026-12-06"/);
+  change('sunday');
+  assert.match(elements.sidebar.innerHTML, /data-day="2026-12-06"/);
+  assert.doesNotMatch(elements.sidebar.innerHTML, /data-day="2026-12-13"/);
+  assert.match(elements.tabs.innerHTML, /class="tcnt">7</);
+  await api.setView('tv');
+  assert.ok(api.VIEW_STATES.tv.nets.has('hbo'));
+  assert.ok(api.VIEW_STATES.tv.genres.has('drama'));
+  assert.equal(requests, 3);
+  const restored = await ui({ storage });
+  assert.equal(restored.api.CONFIG.WEEK_START, 'sunday');
+  assert.equal(restored.elements['week-start'].value, 'sunday');
+  change('invalid');
+  assert.equal(api.CONFIG.WEEK_START, 'sunday');
+});
+
+test('invalid or unavailable browser storage does not break the week-start control', async () => {
+  for (const storage of [
+    undefined,
+    { getItem: () => 'invalid', setItem() {} },
+    { getItem() { throw new Error('Blocked'); }, setItem() { throw new Error('Blocked'); } }
+  ]) {
+    const { api, elements } = await ui({ storage });
+    assert.equal(api.CONFIG.WEEK_START, 'today');
+    elements['week-start'].listeners.change({ target: { value: 'sunday' } });
+    assert.equal(api.CONFIG.WEEK_START, 'sunday');
+    api.CONFIG.DEMO = true;
+    await api.load();
+    assert.match(elements.tabs.innerHTML, /This Week/);
+  }
+});
 
 test('UI demo renders, tabs and filters work, and empty periods render safely', async () => {
   const { elements, api } = await ui();

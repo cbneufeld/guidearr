@@ -14,6 +14,18 @@ const episode = (id, extra = {}) => ({
   ...extra
 });
 
+test('Sonarr requests retain enough history for a full Sunday-start week', async t => {
+  const f = await fixture(t, { calendar: [
+    episode(1, { airDateUtc: '2026-12-02T00:00:00Z' }),
+    episode(2, { airDateUtc: '2026-11-29T12:00:00Z' })
+  ] });
+  const data = await f.service.schedule();
+  const request = f.requests.find(request => request.path.endsWith('/calendar'));
+  assert.equal(request.query.get('start'), '2026-11-30T12:00:00.000Z');
+  assert.equal(request.query.get('end'), '2027-01-07T12:00:00.000Z');
+  assert.deepEqual(data.episodes.map(ep => ep.id), [1]);
+});
+
 test('episode details include only validated public metadata', async t => {
   const f = await fixture(t, { calendar: [
     episode(1, { runtime: 51, absoluteEpisodeNumber: 12, series: {
@@ -49,6 +61,8 @@ test('single-file environment settings need no mounted API-key file', async () =
   assert.equal(config.baseUrl, 'http://sonarr:8989/sonarr');
   assert.equal(config.apiKey, KEY);
   assert.equal(config.demo, false);
+  assert.equal(config.port, 3030);
+  assert.equal((await readConfig({ DEMO: 'true', PORT: '4040' })).port, 4040);
 });
 
 async function listen(t, server) {

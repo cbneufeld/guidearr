@@ -5,13 +5,13 @@
 #    No separate key file or secret mount is required. Docker administrators can
 #    inspect container environment variables; never share resolved Compose output.
 # 3. Run: docker compose up --build -d
-# 4. Guidearr is available at http://127.0.0.1:3000 on the Docker host.
+# 4. Guidearr is available at http://127.0.0.1:3030 on the Docker host.
 #
 # Internet access:
 # Put an HTTPS reverse proxy in front of Guidearr, not Sonarr. See deploy/nginx.conf.
 # Never port-forward Sonarr (8989) or Radarr (7878). Keep their authentication enabled.
-# For a CONTAINERIZED proxy, use a shared Docker network and proxy to guidearr:3000;
-# remove ports entirely, rather than publishing 3000 on all host interfaces.
+# For a CONTAINERIZED proxy, use a shared Docker network and proxy to guidearr:3030;
+# remove ports entirely, rather than publishing 3030 on all host interfaces.
 # If Sonarr is another container, attach Guidearr to its existing network and use
 # its service DNS name, or configure SONARR_URL to use a privately reachable LAN IP.
 # Do not mount the Docker socket, media library, or Sonarr configuration directory.
@@ -27,7 +27,7 @@ services:
       RADARR_API_KEY: ${RADARR_API_KEY:-}
       DEMO: ${DEMO:-false}
     ports:
-      - "127.0.0.1:3050:3000"
+      - "127.0.0.1:3030:3030"
     read_only: true
     cap_drop: [ALL]
     security_opt:

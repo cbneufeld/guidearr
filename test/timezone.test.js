@@ -17,6 +17,32 @@ test('browser timezone detection safely falls back to UTC without location acces
   assert.equal(browserTimeZone({ DateTimeFormat() { throw new Error('Unavailable'); } }), 'UTC');
 });
 
+test('Sunday and Today ranges are consecutive across DST, year, and leap-day boundaries', () => {
+  for (const [now, sunday, today] of [
+    ['2026-03-11T12:00:00Z', '2026-03-08', '2026-03-11'],
+    ['2026-11-04T12:00:00Z', '2026-11-01', '2026-11-04'],
+    ['2027-01-02T12:00:00Z', '2026-12-27', '2027-01-02'],
+    ['2028-03-01T12:00:00Z', '2028-02-27', '2028-03-01'],
+    ['2026-12-06T12:00:00Z', '2026-12-06', '2026-12-06']
+  ]) {
+    for (const WEEK_START of ['sunday', 'today']) {
+      const options = { ...config, TIME_ZONE: 'America/New_York', WEEK_START };
+      const start = WEEK_START === 'sunday' ? sunday : today;
+      assert.deepEqual(tabDateRange('week', options, instant(now)), [start, addCalendarDays(start, 6)]);
+      assert.deepEqual(tabDateRange('nextweek', options, instant(now)), [addCalendarDays(start, 7), addCalendarDays(start, 13)]);
+      assert.deepEqual(tabDateRange('later', options, instant(now)), [addCalendarDays(start, 14), addCalendarDays(today, 28)]);
+    }
+  }
+});
+
+test('Sunday anchoring follows the viewer day even when UTC is already Monday', () => {
+  const now = instant('2026-12-07T02:00:00Z');
+  const options = { ...config, WEEK_START: 'sunday' };
+  assert.deepEqual(tabDateRange('week', { ...options, TIME_ZONE: 'America/New_York' }, now), ['2026-12-06', '2026-12-12']);
+  assert.deepEqual(tabDateRange('week', { ...options, TIME_ZONE: 'Asia/Tokyo' }, now), ['2026-12-06', '2026-12-12']);
+  assert.deepEqual(tabDateRange('week', { ...options, WEEK_START: 'today', TIME_ZONE: 'Asia/Tokyo' }, now), ['2026-12-07', '2026-12-13']);
+});
+
 test('the same UTC air instant groups into different local days for different viewers', () => {
   const now = instant('2026-12-09T12:00:00Z');
   const data = { episodes: [{ id: 1, airDateUtc: '2026-12-09T07:30:00Z' }] };
@@ -65,7 +91,7 @@ test('calendar arithmetic handles fractional offsets, date-line and year/leap bo
 
 test('tab and horizon boundaries use local calendar days rather than server UTC or 24h increments', () => {
   const ny = { ...config, TIME_ZONE: 'America/New_York' };
-  assert.deepEqual(tabDateRange('week', ny, instant('2026-03-08T12:00:00Z')), ['2026-03-07', '2026-03-14']);
+  assert.deepEqual(tabDateRange('week', ny, instant('2026-03-08T12:00:00Z')), ['2026-03-08', '2026-03-14']);
   assert.deepEqual(tabDateRange('nextweek', ny, instant('2026-03-08T12:00:00Z')), ['2026-03-15', '2026-03-21']);
   assert.deepEqual(tabDateRange('later', ny, instant('2026-03-08T12:00:00Z')), ['2026-03-22', '2026-04-05']);
   const dates = ['2026-12-07T04:59:00Z', '2026-12-07T05:00:00Z', '2027-01-06T04:59:00Z', '2027-01-06T05:00:00Z'];

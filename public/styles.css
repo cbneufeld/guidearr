@@ -44,6 +44,12 @@
   .topbar .refresh:hover { color: var(--text); border-color: var(--accent); }
 
   /* ---------------- tabs: boxed, file-folder style ---------------- */
+  .week-start { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; color: var(--muted); font-size: 12px; }
+  .week-start select {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 8px; font: inherit; cursor: pointer;
+  }
+  .week-start select:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
   .tabs { display: flex; gap: 6px; }
   .tab {
     background: var(--panel); color: var(--muted);

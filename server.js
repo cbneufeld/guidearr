@@ -34,7 +34,7 @@ export async function readConfig(env = process.env) {
       throw new Error('Set a valid server-side Radarr URL and API key.');
     }
   }
-  const port = Number(env.PORT || 3000);
+  const port = Number(env.PORT || 3030);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT setting.');
   return {
     demo, baseUrl: baseUrl?.href.replace(/\/$/, ''), apiKey, radarr,
@@ -154,8 +154,8 @@ function createMediaService(config, clock, movies) {
   async function refresh() {
     const now = clock();
     const deadline = AbortSignal.timeout(config.timeoutMs);
-    // Extra UTC day on each side covers browser timezones; the UI applies local-day boundaries.
-    const startDate = new Date(now - 2 * DAY);
+    // Cover a full Sunday-start week in all browser timezones; the UI applies local-day boundaries.
+    const startDate = new Date(now - 8 * DAY);
     const endDate = new Date(now + 30 * DAY);
     if (movies) {
       startDate.setUTCHours(0, 0, 0, 0);
