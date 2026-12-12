@@ -27,13 +27,57 @@ Changing the preference updates cards, day lists, and counts without refetching 
 
 ## Requirements
 
-- Docker Engine with Docker Compose v2 or newer and a working image builder, **or** Node.js 24+ for direct development.
+- Docker Engine with Docker Compose v2 or newer (a working image builder is only needed for source builds), **or** Node.js 24+ for direct development.
 - Sonarr exposing its `/api/v3` API for live TV data.
 - Optional Radarr exposing its `/api/v3` API for live movie data.
 - Network access from the Guidearr container/server to the media managers.
 - For public access: a domain and an HTTPS reverse proxy or suitable tunnel.
 
 There are no runtime npm dependencies and no database.
+
+## Quick start: published image
+
+The publishing workflow targets **`ghcr.io/cbneufeld/guidearr:latest`** for **AMD64** and **ARM64** Linux devices. Docker selects the matching architecture automatically. No Node.js installation, source checkout, or local image build is needed.
+
+**Initial availability:** the image becomes available only after the publishing workflow has been pushed to GitHub and completed successfully. The package must also be made public for anonymous pulls; see [Image publishing](#image-publishing).
+
+On the deployment device, create a directory and download the image-only Compose file and configuration template:
+
+```sh
+mkdir -p guidearr
+cd guidearr
+curl --fail --location --output compose.image.yaml \
+  https://raw.githubusercontent.com/cbneufeld/guidearr/main/compose.image.yaml
+curl --fail --location --output .env.example \
+  https://raw.githubusercontent.com/cbneufeld/guidearr/main/.env.example
+if [ ! -f .env ]; then cp .env.example .env; fi
+chmod 600 .env
+```
+
+Edit `.env` privately with Sonarr/Radarr URLs reachable from the container and their API keys, following [Live setup](#live-setup-one-env-file). Then pull and start:
+
+```sh
+docker compose -f compose.image.yaml pull
+docker compose -f compose.image.yaml up -d --wait
+```
+
+Open **`http://DEVICE_LAN_IP:3030`**. The live configurations publish port 3030 on all host interfaces, so keep access restricted to your trusted LAN with a firewall. Do not port-forward it to the internet. Guidearr has no built-in authentication.
+
+The equivalent image download alone is:
+
+```sh
+docker pull ghcr.io/cbneufeld/guidearr:latest
+```
+
+Pulling does not start or update a running container. For subsequent upgrades, repeat `pull` followed by `up -d --wait`. Your `.env` remains on the device and is not part of the image. To pin a version instead of following `latest`, set `GUIDEARR_TAG` in `.env` to an existing published tag, such as `1.0.0` after release tag `v1.0.0` has been published, or `sha-` followed by a full published commit hash.
+
+To preview the downloaded image without upstream connections, run:
+
+```sh
+DEMO=true docker compose -f compose.image.yaml up -d --wait
+```
+
+The same port is used for demo and live mode; run only one deployment per host port.
 
 ## Quick start: demo
 
@@ -53,7 +97,7 @@ Stop the demo before starting the live service because they use the same port:
 docker compose -f compose.demo.yaml down
 ```
 
-The supplied port binding is loopback-only. A browser on another computer cannot connect directly to the Docker host's LAN address; use the reverse proxy described below.
+The source-build demo's port binding is loopback-only. A browser on another computer cannot connect directly to that demo's host port. The live `compose.yaml` and image-only `compose.image.yaml` instead bind port 3030 to all host interfaces for LAN access.
 
 ## Live setup: one `.env` file
 
@@ -188,9 +232,27 @@ With Node.js 24+ and npm available:
 DEMO=true npm start
 ```
 
-For live development, configure `.env` as above and run `npm start`. The direct Node listener defaults to `127.0.0.1:3030`; the container listens on its internal interface, with Compose restricting the published port to loopback.
+For live development, configure `.env` as above and run `npm start`. The direct Node listener defaults to loopback on port 3030. The container listens on its internal interface; the live Compose configurations publish port 3030 on all host interfaces for LAN access.
 
 No `npm install` is needed for the application or its unit tests.
+
+### Image publishing
+
+`.github/workflows/docker-publish.yml` runs syntax checks and unit tests on pull requests to `main`, pushes to `main`, version-tag pushes (`v*`), and manual runs. After tests pass, trusted main/version-tag runs publish `linux/amd64` and `linux/arm64` images to GitHub Container Registry:
+
+- **`latest`** tracks successful builds of `main`.
+- **`sha-<full-commit-hash>`** identifies a published source revision.
+- Semantic version tags such as **`v1.0.0`** publish image tags **`1.0.0`** and **`1.0`**. Version-tag builds do not move `latest`.
+
+The workflow uses GitHub's automatically provided `GITHUB_TOKEN` with package-write permission only in the publishing job. No Docker Hub account, personal access token, Sonarr/Radarr credentials, or custom repository secret is required. Pull-request runs only test the app and cannot publish. Action references are pinned to immutable commits. The image build uses the existing `.dockerignore` allowlist to exclude private configuration and unrelated files.
+
+For the first publication:
+
+1. Commit and push the workflow to `main`, then check **Actions → Test and publish Docker image** for a successful run. GitHub Actions must be enabled, with policy allowing the pinned GitHub/Docker actions and package publishing.
+2. Under your GitHub profile's **Packages**, open the `guidearr` container package and its **Package settings**. Change the package visibility to **Public**. A public source repository does not automatically make its container package public.
+3. Verify anonymous access with `docker pull ghcr.io/cbneufeld/guidearr:latest`.
+
+If an existing package rejects publication, grant this repository access under the package's **Manage Actions access** settings. A private package requires registry authentication to pull; changing it to public enables anonymous downloads. To retry a build, use the workflow's **Run workflow** button on `main`.
 
 ### macOS with Colima
 
@@ -291,6 +353,8 @@ Do not paste `.env`, API keys, `docker inspect` output, or resolved `docker comp
 - `server.js`: Node HTTP server, upstream services, filtering, caches, and poster routes.
 - `public/`: deployed frontend and local network graphics.
 - `compose.yaml` / `compose.demo.yaml`: live and demo container setups.
+- `compose.image.yaml`: standalone pull-based deployment using the published GHCR image.
+- `.github/workflows/docker-publish.yml`: tests and multi-architecture image publishing.
 - `.env.example`: non-secret configuration template.
 - `deploy/nginx.conf`: HTTPS reverse-proxy example.
 - `test/`: automated Node tests and mock upstream services.
