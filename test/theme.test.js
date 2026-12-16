@@ -208,15 +208,29 @@ test('appearance HTML keeps Guidearr one word and uses a safe fixed GitHub link'
   assert.match(html, /id="palette-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="palette-panel"/);
 });
 
-test('version link lives in a static page footer, not inside the header controls', async () => {
+test('utility controls and version link live in a static footer after the guide', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   const controls = html.match(/<aside class="appearance-controls"[^>]*>([\s\S]*?)<\/aside>/)[1];
+  const footerHtml = html.match(/<footer class="page-footer"[^>]*>([\s\S]*?)<\/footer>/)[1];
   assert.doesNotMatch(controls, /id="build-info"/);
-  assert.match(html, /<footer class="page-footer"[^>]*>\s*<a id="build-info"/);
+  for (const id of ['refresh', 'palette-toggle', 'palette-panel', 'theme-toggle']) {
+    assert.ok(controls.includes(`id="${id}"`));
+    assert.ok(footerHtml.includes(`id="${id}"`));
+    assert.ok(html.indexOf(`id="${id}"`) > html.indexOf('<footer'));
+  }
+  assert.ok(footerHtml.indexOf('id="build-info"') > footerHtml.indexOf('</aside>'));
   assert.ok(html.indexOf('<footer') > html.indexOf('<main'));
   const css = await readFile(new URL('../public/styles.css', import.meta.url), 'utf8');
   const footer = css.match(/\.page-footer \{([^}]+)\}/)[1];
   assert.doesNotMatch(footer, /position:\s*(fixed|sticky|absolute)/);
+  assert.match(footer, /flex-direction: column/);
+  assert.match(footer, /align-items: flex-end/);
+  const utilityRow = css.match(/\.appearance-controls \{([^}]+)\}/)[1];
+  assert.match(utilityRow, /position: relative/);
+  assert.doesNotMatch(utilityRow, /box-shadow:|background:|border:/);
+  const panel = css.match(/\.palette-panel \{([^}]+)\}/)[1];
+  assert.match(panel, /bottom: calc\(100% \+ 10px\)/);
+  assert.doesNotMatch(panel, /(?:^|;)\s*top:/);
 });
 
 test('palette picker offers twelve square colour-only choices with names for tooltips and assistive technology', async () => {

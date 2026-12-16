@@ -19,6 +19,31 @@
     <span class="demo-badge" id="mode" hidden>Demo mode</span>
     <div class="range"><span id="range"></span><span id="time-zone" role="status"></span></div>
   </div>
+  <nav class="media-tabs" id="media-tabs" aria-label="Media type">
+    <button type="button" class="media-tab active" data-view="tv" aria-pressed="true">TV Shows</button>
+    <button type="button" class="media-tab" data-view="movies" aria-pressed="false">Movies</button>
+  </nav>
+  <label class="week-start" for="week-start">Week starts
+    <select id="week-start">
+      <option value="today" selected>Today</option>
+      <option value="sunday">Sunday</option>
+      <option value="monday">Monday</option>
+      <option value="tuesday">Tuesday</option>
+      <option value="wednesday">Wednesday</option>
+      <option value="thursday">Thursday</option>
+      <option value="friday">Friday</option>
+      <option value="saturday">Saturday</option>
+    </select>
+  </label>
+  <div class="tabs" id="tabs" aria-label="Date range"></div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main" id="app"></main>
+</div>
+
+<footer class="page-footer" aria-label="Guide utilities and build information">
   <aside class="appearance-controls" aria-label="Guide controls">
     <div class="control-actions">
       <button type="button" class="refresh control-button" id="refresh" aria-label="Refresh" title="Refresh schedule">
@@ -61,31 +86,6 @@
       </svg>
     </button>
   </aside>
-  <nav class="media-tabs" id="media-tabs" aria-label="Media type">
-    <button type="button" class="media-tab active" data-view="tv" aria-pressed="true">TV Shows</button>
-    <button type="button" class="media-tab" data-view="movies" aria-pressed="false">Movies</button>
-  </nav>
-  <label class="week-start" for="week-start">Week starts
-    <select id="week-start">
-      <option value="today" selected>Today</option>
-      <option value="sunday">Sunday</option>
-      <option value="monday">Monday</option>
-      <option value="tuesday">Tuesday</option>
-      <option value="wednesday">Wednesday</option>
-      <option value="thursday">Thursday</option>
-      <option value="friday">Friday</option>
-      <option value="saturday">Saturday</option>
-    </select>
-  </label>
-  <div class="tabs" id="tabs" aria-label="Date range"></div>
-</div>
-
-<div class="shell">
-  <aside class="sidebar" id="sidebar"></aside>
-  <main class="main" id="app"></main>
-</div>
-
-<footer class="page-footer" aria-label="Build information">
   <a id="build-info" class="build-info" href="https://github.com/cbneufeld/guidearr" target="_blank" rel="noopener noreferrer">Guidearr on GitHub</a>
 </footer>
 
