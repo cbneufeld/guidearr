@@ -10,7 +10,7 @@ A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upco
 
 - **TV Shows and Movies:** separate views with rolling date ranges and independent filters.
 - **Week starts:** choose Today for rolling seven-day periods or any weekday for calendar weeks starting on that day. The dropdown applies to both views and remembers your choice in this browser when local storage is available.
-- **Dark and daylight modes:** use the top-right switch to change the full guide's appearance. Dark is the default; your choice is remembered in this browser when storage is available.
+- **Dark and daylight modes:** use the bottom-right footer switch to change the full guide's appearance. Dark is the default; your choice is remembered in this browser when storage is available.
 - **Colour palettes:** the palette icon opens 12 colour-square accent choices, remembered independently of dark/daylight mode.
 - **Build information:** a static footer at the bottom of the guide shows the version and UTC build date, linked to the Guidearr GitHub repository.
 - **Guidearr branding:** a transparent header logo, multi-size favicon, and Apple touch icon share the project artwork.
@@ -18,7 +18,7 @@ A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upco
 - **Acquisition status:** in library, grabbed/queued, downloading, waiting to import, needs attention, or waiting for release.
 - **Compact sidebars:** collapsible, scrollable text filters for TV networks/streamers and genres; movie release types and genres.
 - **Automatic local time:** the browser detects each visitor's time zone, including daylight-saving changes. TV times and day groupings adapt automatically; movie release dates remain date-only values.
-- **Manual refresh:** schedules load when a view is first opened and when the top-right Refresh icon is clicked. Switching back to a loaded view reuses its snapshot; there is no background polling.
+- **Manual refresh:** schedules load when a view is first opened and when the footer's Refresh icon is clicked. Switching back to a loaded view reuses its snapshot; there is no background polling.
 - **Private upstream connections:** API keys, Sonarr/Radarr addresses, and poster requests stay server-side.
 
 The calendar starts today by default, or on the most recent occurrence of your selected weekday, and extends up to 28 days ahead. The first two tabs cover consecutive seven-day periods; Later contains the remaining dates. Movies show Digital and Physical releases by default, with Cinema available as an additional filter. One movie can appear on several release dates; counts represent release events, not unique movies.
@@ -33,9 +33,9 @@ Use **Week starts** beside the date tabs:
 
 Changing the preference updates cards, day lists, and counts without refetching schedules. Network, genre, and release-type filters are preserved; selected days are cleared in both views. The preference is per browser, not a server setting. If browser storage is blocked, the dropdown still works for the current page, but the choice is not remembered after reloading.
 
-The top-right **sun/moon switch** changes the entire UI without clearing guide filters or requesting schedules. The moon on the left indicates dark mode; the sun on the right indicates daylight mode. Its accessible label is “Daylight mode.” At the bottom of the page, a static GitHub-linked footer shows the deployed version and build date, for example **0.3.0-alpha (Dec. 12, 2026)**. Numbered development images show their full generated version. The date is the image's UTC build date, not the current visit date; direct source runs without image metadata show **development build** instead.
+The bottom-right footer's **sun/moon switch** changes the entire UI without clearing guide filters or requesting schedules. The moon on the left indicates dark mode; the sun on the right indicates daylight mode. Its accessible label is “Daylight mode.” Beneath the utility controls, a GitHub link shows the deployed version and build date, for example **0.3.0-alpha (Dec. 12, 2026)**. The footer follows the guide in normal page flow rather than floating over schedule cards. Numbered development images show their full generated version. The date is the image's UTC build date, not the current visit date; direct source runs without image metadata show **development build** instead.
 
-The compact top-right row places **Refresh** first, the **palette icon** second, and the sun/moon switch third. The picker offers 12 colour squares in two rows of six: Violet (default), Indigo, Ocean, Sky, Teal, Forest, Lime, Amber, Orange, Coral, Rose, and Slate. Hover for a colour name; a border and checkmark identify the selected square. Each palette works in either theme, while status colours retain their meanings. Palette changes do not reload schedules or clear filters. Escape or clicking outside dismisses the picker. Theme and palette preferences are stored per browser; both still work for the current page if storage is blocked.
+The compact, unboxed footer row places **Refresh** first, the **palette icon** second, and the sun/moon switch third. The picker opens upward and offers 12 colour squares in two rows of six: Violet (default), Indigo, Ocean, Sky, Teal, Forest, Lime, Amber, Orange, Coral, Rose, and Slate. Hover for a colour name; a border and checkmark identify the selected square. Each palette works in either theme, while status colours retain their meanings. Palette changes do not reload schedules or clear filters. Escape or clicking outside dismisses the picker. Theme and palette preferences are stored per browser; both still work for the current page if storage is blocked.
 
 ## Requirements
 
