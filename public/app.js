@@ -85,7 +85,7 @@ const DEMO = (() => {
   const seriesList = [1,2,3,4,5,6,7,8].map(id => ({
     id,
     title: posters[id][0],
-    network: { 1:"Netflix", 2:"HBO", 3:"Netflix", 4:"AMC", 5:"BBC One", 6:"Disney+", 7:"Prime Video", 8:"Apple TV+" }[id],
+    network: { 1:"Netflix", 2:"HBO", 3:"Netflix", 4:"AMC", 5:"BBC One", 6:"Disney+", 7:"Prime Video", 8:"History" }[id],
     images: [{ coverType: "poster", url: mkPoster(id) }]
   }));
 

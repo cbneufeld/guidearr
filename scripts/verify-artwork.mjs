@@ -36,6 +36,7 @@ try {
     for (const { file, id } of entries) {
       const card = document.createElement('article');
       card.className = 'card';
+      card.dataset.artwork = `${file}#${id}`;
       const body = document.createElement('div');
       body.className = 'body detail-art';
       const label = document.createElement('h3');
@@ -64,10 +65,35 @@ try {
     assert.ok(box.x >= -0.5 && box.y >= -0.5 && box.x + box.width <= 120.5 && box.y + box.height <= 44.5,
       `Artwork extends outside its viewport: ${JSON.stringify(box)}`);
   }
+  const setTheme = async theme => {
+    if (await page.locator('html').getAttribute('data-theme') !== theme) {
+      await page.getByRole('switch', { name: 'Daylight mode' }).click();
+    }
+    assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+  };
+  const darkInks = new Map();
   for (const theme of ['dark', 'light']) {
-    await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+    await setTheme(theme);
+    for (const { file, id } of manifest) {
+      const key = `${file}#${id}`;
+      const logo = page.locator(`[data-artwork="${key}"] svg`);
+      // Hold the backdrop constant: a theme-specific badge background alone
+      // must not make this test pass when the logo's own ink is still fixed.
+      await logo.evaluate(svg => {
+        svg.style.backgroundColor = '#808080';
+        svg.style.borderColor = '#808080';
+      });
+      const pixels = await logo.screenshot({ animations: 'disabled' });
+      if (theme === 'dark') darkInks.set(key, pixels);
+      else assert.notDeepEqual(pixels, darkInks.get(key), `${key} must repaint its ink when the theme changes`);
+      await logo.evaluate(svg => svg.removeAttribute('style'));
+    }
     if (process.env.GUIDEARR_SCREENSHOT_DIR) {
+      await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: `${process.env.GUIDEARR_SCREENSHOT_DIR}/artwork-${theme}.png`, fullPage: true });
+      await page.locator('[data-artwork="networks.svg#history"] svg').screenshot({
+        path: `${process.env.GUIDEARR_SCREENSHOT_DIR}/history-${theme}.png`
+      });
     }
   }
   await page.reload();
@@ -82,7 +108,7 @@ try {
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     for (const theme of ['dark', 'light']) {
-      await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+      await setTheme(theme);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (process.env.GUIDEARR_SCREENSHOT_DIR && width !== 390) {
         await page.screenshot({ path: `${process.env.GUIDEARR_SCREENSHOT_DIR}/movie-artwork-${width}-${theme}.png`, fullPage: true });
@@ -98,7 +124,7 @@ try {
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(external, [], 'Artwork must not trigger external requests');
-  console.log(`Artwork browser checks passed: ${manifest.length} nonempty, unclipped local logos, both themes, movie cards/dialogs, and desktop/mobile layout.`);
+  console.log(`Artwork browser checks passed: ${manifest.length} nonempty, unclipped local logos with verified theme-dependent ink, both themes, movie cards/dialogs, and desktop/mobile layout.`);
 } finally {
   await browser.close();
   server.closeAllConnections();

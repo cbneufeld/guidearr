@@ -17,6 +17,18 @@
     --topbar: rgba(14,15,19,.95);
     --count-bg: rgba(255,255,255,.06);
     --control-shadow: 0 8px 30px rgba(0,0,0,.3);
+    --logo-netflix: #ff3446;
+    --logo-paramount: #78a8ff;
+    --logo-prime: #69cfff;
+    --logo-hulu: #47ed96;
+    --logo-cbc: #ff4545;
+    --logo-crunchyroll: #ff955e;
+    --logo-sky: #fb9dca;
+    --logo-max: #9b8cff;
+    --logo-cw: #ff6a32;
+    --logo-alibi: #ff7256;
+    --logo-pbs: #7187ff;
+    --logo-history: #ffc42c;
   }
   :root[data-theme="light"] {
     color-scheme: light;
@@ -36,6 +48,18 @@
     --topbar: rgba(243,245,250,.96);
     --count-bg: rgba(32,37,54,.07);
     --control-shadow: 0 8px 30px rgba(32,37,54,.14);
+    --logo-netflix: #d20b20;
+    --logo-paramount: #0054d6;
+    --logo-prime: #006e98;
+    --logo-hulu: #087d41;
+    --logo-cbc: #c60000;
+    --logo-crunchyroll: #be4b00;
+    --logo-sky: #b92872;
+    --logo-max: #4932a8;
+    --logo-cw: #c73500;
+    --logo-alibi: #ac2b12;
+    --logo-pbs: #2638c4;
+    --logo-history: #9e6b00;
   }
   :root[data-palette="ocean"] { --accent: #2563eb; --accent-2: #7db8ff; --accent-rgb: 37,99,235; }
   :root[data-theme="light"][data-palette="ocean"] { --accent: #1d4ed8; --accent-2: #1d4ed8; --accent-rgb: 29,78,216; }
@@ -231,6 +255,7 @@
 @media (max-width: 520px) { .card .poster-placeholder { width: 74px; } }
 
 /* Local network artwork */
+.network-logo, .studio-logo { color: var(--text); }
 .network-logo { display: inline-block; width: 76px; height: 28px; flex-shrink: 0; vertical-align: middle; }
 .network-fallback {
   display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 28px;
@@ -254,14 +279,14 @@
 .card-network .network-fallback { width: 100%; height: 100%; min-width: 0; padding: 0; border: 0; background: transparent; }
 .studio-logo {
   display: block; width: 80px; height: 32px; padding: 5px 7px; flex-shrink: 0;
-  background: #1d2029; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
 }
 .movie-studio { letter-spacing: normal; text-transform: none; }
 .detail-art > .studio-logo { width: 140px; height: 52px; }
 .detail-art > .studio-name { color: var(--muted); text-align: center; overflow-wrap: anywhere; max-width: 100%; }
-:root[data-theme="light"] .card-network:not(.release-badge),
-:root[data-theme="light"] .detail-art > .network-logo { background: #1d2029; border-radius: 8px; }
-:root[data-theme="light"] .card-network .network-fallback { color: #93c5fd; }
+.detail-art > .network-logo {
+  padding: 5px 7px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+}
 .media-tabs { display: flex; gap: 6px; width: 100%; padding-bottom: 12px; }
 .media-tab {
   padding: 8px 18px; border: 1px solid var(--border); border-radius: 9px; cursor: pointer;

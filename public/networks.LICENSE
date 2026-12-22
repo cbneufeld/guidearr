@@ -11,7 +11,9 @@ brand-artwork.json records the original source, author, source checksum where
 available, terms, adaptations and relevant source-history caveats for every
 symbol in networks.svg and studios.svg. Metadata/editor data and external
 declarations were stripped, local IDs scoped, viewports fitted, and display inks
-adapted for dark badges. The Paramount+/Showtime badge places genuine marks
+adapted for day/night themes. History retains its sourced outline and wordmark,
+with a flat gold treatment referenced against the official History site rather
+than overlapping shaded H layers. The Paramount+/Showtime badge places genuine marks
 side by side; it is not represented as an official combined lockup.
 
 Commons public-domain tags are source assessments, not global legal guarantees.
