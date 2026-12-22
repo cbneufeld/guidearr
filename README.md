@@ -269,6 +269,8 @@ No `npm install` is needed for the application or its unit tests.
 - **`sha-<full-commit-hash>`** identifies a published source revision.
 - Semantic version tags such as **`v1.0.0`** publish image tags **`1.0.0`** and **`1.0`**. Version-tag builds do not move either rolling channel.
 
+Maintainers can also manually run the workflow on a feature branch to publish a preview under **`sha-<full-commit-hash>`** only. Feature-branch previews do not change `latest`, `develop`, numbered development tags, or semantic-version tags. Ordinary feature-branch pushes do not publish, and pull-request runs remain test-only.
+
 The workflow uses GitHub's automatically provided `GITHUB_TOKEN` with package-write permission only in the publishing job. No Docker Hub account, personal access token, Sonarr/Radarr credentials, or custom repository secret is required. Pull-request runs only test the app and cannot publish. Action references are pinned to immutable commits. The image build uses the existing `.dockerignore` allowlist to exclude private configuration and unrelated files.
 
 #### Automatic development versions
