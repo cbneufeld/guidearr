@@ -3,7 +3,8 @@ const aliases = new Map();
 for (const [id, names] of Object.entries({
   netflix: ['Netflix'],
   hbo: ['HBO', 'HBO (US)'],
-  max: ['Max', 'HBO Max'],
+  max: ['Max'],
+  hbomax: ['HBO Max'],
   disney: ['Disney+', 'Disney Plus'],
   appletv: ['Apple TV', 'Apple TV+', 'Apple TV Plus'],
   prime: ['Prime Video', 'Amazon', 'Amazon Prime', 'Amazon Prime Video'],

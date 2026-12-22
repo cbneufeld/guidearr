@@ -9,9 +9,16 @@ const server = await createApp(await readConfig({ DEMO: 'true' }));
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+});
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const refresh = path => Promise.all([
+    page.waitForResponse(response => new URL(response.url()).pathname === path),
+    page.getByRole('button', { name: 'Refresh' }).click()
+  ]);
   const errors = [];
   const external = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -107,7 +114,7 @@ try {
   assert.equal(scheduleRequests, 1, 'Filtering must not refetch the schedule');
   await page.clock.fastForward(65000);
   assert.equal(scheduleRequests, 1, 'No timed schedule refresh is allowed');
-  await page.getByRole('button', { name: 'Refresh' }).click();
+  await refresh('/api/schedule');
   await page.waitForLoadState('networkidle');
   assert.equal(scheduleRequests, 2, 'Refresh must explicitly request the schedule');
 
@@ -139,7 +146,7 @@ try {
   assert.ok(await page.locator('#app .release-cinema').count() > 0);
   await page.getByRole('button', { name: 'Filter Drama', exact: true }).click();
   assert.ok(await page.locator('.movie-card').count() > 0);
-  await page.getByRole('button', { name: 'Refresh' }).click();
+  await refresh('/api/movies');
   await page.waitForLoadState('networkidle');
   assert.equal(movieRequests, 2);
   assert.equal(scheduleRequests, 2);
