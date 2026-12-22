@@ -10,7 +10,7 @@ A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upco
 
 - **TV Shows and Movies:** separate views with rolling date ranges and independent filters.
 - **Week starts:** choose Today for rolling seven-day periods or any weekday for calendar weeks starting on that day. The dropdown applies to both views and remembers your choice in this browser when local storage is available.
-- **Dark and daylight modes:** use the top-right switch to change the full guide's appearance. Dark is the default; your choice is remembered in this browser when storage is available.
+- **Dark and daylight modes:** use the bottom-right footer switch to change the full guide's appearance. Dark is the default; your choice is remembered in this browser when storage is available.
 - **Colour palettes:** the palette icon opens 12 colour-square accent choices, remembered independently of dark/daylight mode.
 - **Build information:** a static footer at the bottom of the guide shows the version and UTC build date, linked to the Guidearr GitHub repository.
 - **Guidearr branding:** a transparent header logo, multi-size favicon, and Apple touch icon share the project artwork.
@@ -18,7 +18,7 @@ A read-only TV and movie release guide powered by Sonarr and Radarr. Browse upco
 - **Acquisition status:** in library, grabbed/queued, downloading, waiting to import, needs attention, or waiting for release.
 - **Compact sidebars:** collapsible, scrollable text filters for TV networks/streamers and genres; movie release types and genres.
 - **Automatic local time:** the browser detects each visitor's time zone, including daylight-saving changes. TV times and day groupings adapt automatically; movie release dates remain date-only values.
-- **Manual refresh:** schedules load when a view is first opened and when the top-right Refresh icon is clicked. Switching back to a loaded view reuses its snapshot; there is no background polling.
+- **Manual refresh:** schedules load when a view is first opened and when the footer's Refresh icon is clicked. Switching back to a loaded view reuses its snapshot; there is no background polling.
 - **Private upstream connections:** API keys, Sonarr/Radarr addresses, and poster requests stay server-side.
 
 The calendar starts today by default, or on the most recent occurrence of your selected weekday, and extends up to 28 days ahead. The first two tabs cover consecutive seven-day periods; Later contains the remaining dates. Movies show Digital and Physical releases by default, with Cinema available as an additional filter. One movie can appear on several release dates; counts represent release events, not unique movies.
@@ -33,9 +33,9 @@ Use **Week starts** beside the date tabs:
 
 Changing the preference updates cards, day lists, and counts without refetching schedules. Network, genre, and release-type filters are preserved; selected days are cleared in both views. The preference is per browser, not a server setting. If browser storage is blocked, the dropdown still works for the current page, but the choice is not remembered after reloading.
 
-The top-right **sun/moon switch** changes the entire UI without clearing guide filters or requesting schedules. The moon on the left indicates dark mode; the sun on the right indicates daylight mode. Its accessible label is “Daylight mode.” At the bottom of the page, a static GitHub-linked footer shows the deployed version and build date, for example **0.3.0-alpha (Dec. 12, 2026)**. Numbered development images show their full generated version. The date is the image's UTC build date, not the current visit date; direct source runs without image metadata show **development build** instead.
+The bottom-right footer's **sun/moon switch** changes the entire UI without clearing guide filters or requesting schedules. The moon on the left indicates dark mode; the sun on the right indicates daylight mode. Its accessible label is “Daylight mode.” Beneath the utility controls, a GitHub link shows the deployed version and build date, for example **0.3.0-alpha (Dec. 12, 2026)**. The footer follows the guide in normal page flow rather than floating over schedule cards. Numbered development images show their full generated version. The date is the image's UTC build date, not the current visit date; direct source runs without image metadata show **development build** instead.
 
-The compact top-right row places **Refresh** first, the **palette icon** second, and the sun/moon switch third. The picker offers 12 colour squares in two rows of six: Violet (default), Indigo, Ocean, Sky, Teal, Forest, Lime, Amber, Orange, Coral, Rose, and Slate. Hover for a colour name; a border and checkmark identify the selected square. Each palette works in either theme, while status colours retain their meanings. Palette changes do not reload schedules or clear filters. Escape or clicking outside dismisses the picker. Theme and palette preferences are stored per browser; both still work for the current page if storage is blocked.
+The compact, unboxed footer row places **Refresh** first, the **palette icon** second, and the sun/moon switch third. The picker opens upward and offers 12 colour squares in two rows of six: Violet (default), Indigo, Ocean, Sky, Teal, Forest, Lime, Amber, Orange, Coral, Rose, and Slate. Hover for a colour name; a border and checkmark identify the selected square. Each palette works in either theme, while status colours retain their meanings. Palette changes do not reload schedules or clear filters. Escape or clicking outside dismisses the picker. Theme and palette preferences are stored per browser; both still work for the current page if storage is blocked.
 
 ## Requirements
 
@@ -269,6 +269,8 @@ No `npm install` is needed for the application or its unit tests.
 - **`sha-<full-commit-hash>`** identifies a published source revision.
 - Semantic version tags such as **`v1.0.0`** publish image tags **`1.0.0`** and **`1.0`**. Version-tag builds do not move either rolling channel.
 
+Maintainers can also manually run the workflow on a feature branch to publish a preview under **`sha-<full-commit-hash>`** only. Feature-branch previews do not change `latest`, `develop`, numbered development tags, or semantic-version tags. Ordinary feature-branch pushes do not publish, and pull-request runs remain test-only.
+
 The workflow uses GitHub's automatically provided `GITHUB_TOKEN` with package-write permission only in the publishing job. No Docker Hub account, personal access token, Sonarr/Radarr credentials, or custom repository secret is required. Pull-request runs only test the app and cannot publish. Action references are pinned to immutable commits. The image build uses the existing `.dockerignore` allowlist to exclude private configuration and unrelated files.
 
 #### Automatic development versions
@@ -350,6 +352,7 @@ node "$BROWSER_TOOLS/node_modules/playwright/cli.js" install chromium --only-she
 node scripts/verify-browser.mjs
 node scripts/verify-timezones.mjs
 node scripts/verify-appearance.mjs
+node scripts/verify-artwork.mjs
 ```
 
 These scripts start temporary local servers using synthetic data; they do not require real credentials. They cover desktop/mobile layouts, dialogs, combined filters, collapsible/scrollable sidebars, manual-only requests, multiple browser time zones, DST transitions, both appearance modes, persisted theme choices, and the linked version/build date.
@@ -414,4 +417,4 @@ The Guidearr header logo and browser icons are generated from the maintainer-sup
 
 Guidearr is licensed under the [GNU GPL version 3](LICENSE).
 
-Selected network SVG paths are from [Simple Icons](https://simpleicons.org/) under CC0, alongside local typographic badges. See [public/networks.LICENSE](public/networks.LICENSE). Brand names and marks belong to their respective owners; no endorsement or affiliation is implied.
+Network, streaming-service and supported movie-studio badges use bundled vector logos, not generic-font imitations. Unknown networks retain an initials fallback; unknown studios retain their names. The sidebar uses text labels for readability. Artwork comes from [Simple Icons](https://simpleicons.org/) and Wikimedia Commons; per-logo sources and terms are recorded in `public/brand-artwork.json` and [public/networks.LICENSE](public/networks.LICENSE). No external artwork requests are made at runtime. Brand names and marks belong to their respective owners; no endorsement or affiliation is implied.

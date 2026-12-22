@@ -34,19 +34,32 @@ try {
   const link = page.locator('#build-info');
   const paletteToggle = page.getByRole('button', { name: 'Change colour palette' });
   const checkControlRow = async () => {
+    await page.locator('.appearance-controls').scrollIntoViewIfNeeded();
     const refresh = await page.getByRole('button', { name: 'Refresh', exact: true }).boundingBox();
     const palette = await paletteToggle.boundingBox();
     const theme = await toggle.boundingBox();
     assert.ok(refresh.x + refresh.width <= palette.x && palette.x + palette.width <= theme.x);
     assert.ok(Math.abs(refresh.y + refresh.height / 2 - theme.y - theme.height / 2) <= 1);
     assert.ok(Math.abs(palette.y + palette.height / 2 - theme.y - theme.height / 2) <= 1);
+    assert.ok(refresh.width >= 44 && refresh.height >= 44 && palette.width >= 44 && palette.height >= 44);
+    const version = await link.boundingBox();
+    assert.ok(version.y >= theme.y + theme.height, 'Version must sit below the utility row');
+  };
+  const checkPalettePosition = async () => {
+    const panel = await page.locator('#palette-panel').boundingBox();
+    const controls = await page.locator('.appearance-controls').boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(panel.x >= 0 && panel.x + panel.width <= viewport.width);
+    assert.ok(panel.y >= 0 && panel.y + panel.height <= controls.y, 'Palette must open above the footer controls');
   };
   await checkControlRow();
   assert.equal(await page.locator('.appearance-controls #build-info').count(), 0);
   assert.equal(await page.locator('.page-footer #build-info').count(), 1);
   assert.equal(await page.locator('.page-footer').evaluate(el => getComputedStyle(el).position), 'static');
   assert.equal(await page.locator('.appearance-controls #refresh').count(), 1);
-  assert.equal(await page.locator('.topbar #refresh').count(), 1);
+  assert.equal(await page.locator('.page-footer .appearance-controls').count(), 1);
+  assert.equal(await page.locator('.topbar #refresh').count(), 0);
+  assert.equal(await page.locator('.appearance-controls').evaluate(el => getComputedStyle(el).boxShadow), 'none');
   assert.equal(await page.locator('html').getAttribute('data-palette'), 'violet');
   assert.equal(await link.innerText(), '0.2.1-alpha.42 (Dec. 12, 2026)');
   assert.equal(await link.getAttribute('href'), 'https://github.com/cbneufeld/guidearr');
@@ -73,6 +86,7 @@ try {
   assert.deepEqual(requests, before, 'Appearance changes must not request schedules or metadata');
   await paletteToggle.click();
   assert.equal(await paletteToggle.getAttribute('aria-expanded'), 'true');
+  await checkPalettePosition();
   assert.equal(await page.locator('#palette-panel .palette-option').count(), 12);
   const swatches = await page.locator('#palette-panel .palette-option').evaluateAll(options =>
     options.map(option => ({ width: option.getBoundingClientRect().width,
@@ -124,29 +138,24 @@ try {
 
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 740 });
-    await page.evaluate(() => window.scrollTo(0, 0));
     for (const theme of ['light', 'dark']) {
       if (await page.locator('html').getAttribute('data-theme') !== theme) await toggle.click();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-      const controls = await page.locator('.appearance-controls').boundingBox();
       await checkControlRow();
+      const controls = await page.locator('.appearance-controls').boundingBox();
       assert.ok(controls.x >= 0 && controls.x + controls.width <= width);
       assert.ok(controls.y >= 0 && controls.y + controls.height <= 740);
-      const header = await page.locator('.topbar').boundingBox();
-      assert.ok(controls.y + controls.height <= header.y + header.height);
-      const main = await page.locator('#app').boundingBox();
-      assert.ok(main.y >= header.y + header.height, 'Controls must remain in the header, above schedule content');
       for (const palette of paletteNames) {
         await paletteToggle.click();
-        const panel = await page.locator('#palette-panel').boundingBox();
-        assert.ok(panel.x >= 0 && panel.x + panel.width <= width && panel.y >= controls.y + controls.height);
+        await checkPalettePosition();
         await page.getByRole('button', { name: palette, exact: true }).click();
         assert.equal(await page.locator('html').getAttribute('data-palette'), palette.toLowerCase());
         assert.equal(await page.locator(`#palette-panel [data-palette="${palette.toLowerCase()}"]`).getAttribute('aria-pressed'), 'true');
       }
       const shell = await page.locator('.shell').boundingBox();
       const footer = await page.locator('.page-footer').boundingBox();
-      assert.ok(footer.y >= shell.y + shell.height - 1, 'Version footer must follow the rendered guide');
+      assert.ok(footer.y >= shell.y + shell.height - 1, 'Utility footer must follow the rendered guide');
+      assert.ok(controls.y >= footer.y, 'Utility controls must stay inside the footer');
     }
   }
   if (process.env.GUIDEARR_SCREENSHOT_DIR) {

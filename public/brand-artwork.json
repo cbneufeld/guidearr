@@ -1,0 +1,439 @@
+[
+  {
+    "file": "networks.svg",
+    "id": "netflix",
+    "source": "https://brand.netflix.com/en/assets/brand-symbol",
+    "author": "Netflix / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/netflix.svg",
+    "sourceSha256": "953016177fafc83dc8a51868a584600b39dfeff652a07be028a61283915df547",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "hbo",
+    "source": "https://www.hbo.com",
+    "author": "HBO / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/hbo.svg",
+    "sourceSha256": "bbde93e1cbc6cfb145994e16aa05886e5dcde7880190676cbacc8b4a0e463519",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "appletv",
+    "source": "https://en.wikipedia.org/wiki/File:Apple_TV_(logo).svg",
+    "author": "Apple TV / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/appletv.svg",
+    "sourceSha256": "49b3f33707b7487f43dbaa0bcc364a0a57fc4dd46caa575b580220323b152ea7",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "paramount",
+    "source": "https://www.paramount.com/brand/paramount-plus",
+    "author": "Paramount+ / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/paramountplus.svg",
+    "sourceSha256": "6b8a777222266eefdb08b9737cef97cdecf10143f5402d06634f615b127851f9",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "showtime",
+    "source": "https://commons.wikimedia.org/wiki/File:Showtime.svg",
+    "author": "Showtime / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/showtime.svg",
+    "sourceSha256": "1090ebed81ad9345620b37ac40cb27d229096596f28baf4e5d913de9bc93f4b4",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "cbs",
+    "source": "https://www.cbs.com",
+    "author": "CBS / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/cbs.svg",
+    "sourceSha256": "f75e2ee08226d1053235a3ea06109172c4973a97275be3eb065a1b3e87fc2e44",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "fox",
+    "source": "https://www.fox.com",
+    "author": "FOX / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/fox.svg",
+    "sourceSha256": "4b4dc34a2f5678c89580d5e940f3a7c318886d162dd9902f18587ef406baa6cb",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "cbc",
+    "source": "https://www.cbc.ca",
+    "author": "CBC / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/cbc.svg",
+    "sourceSha256": "37d26c0cf03c94ebe839be1939c4f1431fc35c36f1011c7dc9f83887235efcdc",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "nbc",
+    "source": "https://www.nbcnews.com",
+    "author": "NBC / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/nbc.svg",
+    "sourceSha256": "d1439675fa1320c25b2bfb552fdddd5f9b319308da8c5363fe2cc7972f880356",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "sky",
+    "source": "https://www.skysports.com",
+    "author": "Sky / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/sky.svg",
+    "sourceSha256": "3715ab2ce20aa1673ee26196521809b8f88ef59a5b3e374d182d9a318c529a1f",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "crunchyroll",
+    "source": "https://www.crunchyroll.com",
+    "author": "Crunchyroll / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@11.15.0/icons/crunchyroll.svg",
+    "sourceSha256": "8aa9f9bf0f79d5d3b3ef2c03017de456aa7a6fd6f7529685f97d6d3b1f082d58",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "prime",
+    "source": "https://videodirect.amazon.com/home/help?topicId=GT7W7GJBTDJW6Z8W#G8T2JFQZXPMHJLRZ",
+    "author": "Prime Video / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@9.21.0/icons/primevideo.svg",
+    "sourceSha256": "7709e02c4da8574eba7c99222ea95a20320123b9e112811dbe7e1578386d2d8e",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "hulu",
+    "source": "https://thisis.hulu.com",
+    "author": "Hulu / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@9.21.0/icons/hulu.svg",
+    "sourceSha256": "d69d8e0ca00f25831846a3b3a74175f009219f74e529ccaccf86764e920bece7",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "bbc",
+    "source": "https://www.bbc.co.uk",
+    "author": "BBC / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "download": "https://cdn.jsdelivr.net/npm/simple-icons@9.21.0/icons/bbc.svg",
+    "sourceSha256": "bc809ee00cc11b894b6047540d9721120f73c715479a36c86a8eae2b15320093",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "disney",
+    "source": "https://commons.wikimedia.org/wiki/File:Disney+_2024.svg",
+    "author": "Disney Enterprises, Inc.",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://commons.wikimedia.org/wiki/File:Disney+_2024.svg",
+    "sourceSha256": "02e46c11bfbd6ffc009c2f85e42dcbdb2a12b9fad1b6fbec47ee1f518b94c859",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "max",
+    "source": "https://commons.wikimedia.org/wiki/File:Max_logo.svg",
+    "author": "Warner Bros. Discovery",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://commons.wikimedia.org/wiki/File:Max_logo.svg",
+    "sourceSha256": "930e98e7a6fa3e5b36c201398619db23aa217e49d67f460ae96f0ef897d00f3b",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "hbomax",
+    "source": "https://commons.wikimedia.org/wiki/File:HBO_Max_2025.svg",
+    "author": "Warner Bros. Discovery",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://commons.wikimedia.org/wiki/File:HBO_Max_2025.svg",
+    "sourceSha256": "441098358645c981972b8bc52808ce349816d20c845d5bcfa09343ef57121e19",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "peacock",
+    "source": "https://commons.wikimedia.org/wiki/File:NBCUniversal_Peacock_Logo_(2026).svg",
+    "author": "NBCUniversal",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://commons.wikimedia.org/wiki/File:NBCUniversal_Peacock_Logo_(2026).svg",
+    "sourceSha256": "bf53d69c5deda4de4db1997d0616cfc43ede490f5634003bfcc5094477595f2c",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "networks.svg",
+    "id": "abc",
+    "source": "https://commons.wikimedia.org/wiki/File:ABC-2021-LOGO.svg",
+    "author": "American Broadcasting Companies, Inc.",
+    "license": "PD-textlogo (Commons file-description licensing assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/2/2f/ABC-2021-LOGO.svg?download=1",
+    "sourceSha256": "f7d81976ec0e0f46100b2d036716a76c6f85131011451a6db42724c7d4537ae7",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Authentic circular US ABC mark with outlined letterforms; source own work using ABC. Replaces discarded square ABC-2021-LOGO (2).svg variant. Structured data inconsistently contains copyrighted, public domain and CC-BY-SA-4.0 claims; preserve discrepancy, do not assume CC grant. Trademark rights remain."
+  },
+  {
+    "file": "networks.svg",
+    "id": "abcau",
+    "source": "https://commons.wikimedia.org/wiki/File:Australian_Broadcasting_Corporation_logo_(1974-).svg",
+    "author": "Australian Broadcasting Corporation",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Australian_Broadcasting_Corporation_logo_%281974-%29.svg",
+    "sourceSha256": "29e0e254c920a86dd61da4166f7f27597926c2f4a7384cbb055dac1b62c3dc86",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Authentic Lissajous mark; source Australian Broadcasting Corporation. Original vector Stickeylabel; resized Nikon1803. Historical enwiki upload log says fair use, current Commons licensing says PD-textlogo. Trademark rights remain."
+  },
+  {
+    "file": "networks.svg",
+    "id": "amc",
+    "source": "https://commons.wikimedia.org/wiki/File:AMC_logo_2019.svg",
+    "author": "AMC",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/3/34/AMC_logo_2019.svg",
+    "sourceSha256": "cce77d3e5921b0a73647beeb616d4b09710b8dc5991bb68edd3e2a7966921b1a",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Source own work using https://www.amc.com/. 2019 network logo. US trademark warning remains."
+  },
+  {
+    "file": "networks.svg",
+    "id": "pbs",
+    "source": "https://commons.wikimedia.org/wiki/File:PBS_logo_2019.svg",
+    "author": "Public Broadcasting Service; designed by Lippincott",
+    "license": "P-head: PD-US-1978-89; text: PD-textlogo (Commons assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/8/89/PBS_logo_2019.svg?download=1",
+    "sourceSha256": "f363193bd3e1ff6ce50816b26c81f657213b566ff119f5d53c982cc6d9713d17",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "US-only public-domain formalities reasoning: published without notice and not registered within five years. Explicit Germany/Austria/Switzerland warning; not globally cleared. Source PBS.org SVG; history includes Logopedia/Akandkur/VulcanSphere and current Colohisto upload from website. Retain deletion/undeletion notes: https://commons.wikimedia.org/w/index.php?title=Commons:Undeletion_requests/Current_requests&oldid=921979391#Files_deleted_by_Taivo . Trademark rights remain."
+  },
+  {
+    "file": "networks.svg",
+    "id": "cw",
+    "source": "https://commons.wikimedia.org/wiki/File:The_CW_2024.svg",
+    "author": "The CW Network, LLC",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b1/The_CW_2024.svg?download=1",
+    "sourceSha256": "91a6d195e57df2c763984d53a3ffcf140ab50d4c33f8a9748bf405c510aadccc",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Current orange Hot Sauce CW mark. Upstream source https://static.wikia.nocookie.net/logopedia/images/b/b1/The_CW_2024.svg/revision/latest?cb=20240112213156 . Not relying on Fandom site license. Trademark rights remain."
+  },
+  {
+    "file": "networks.svg",
+    "id": "hallmark",
+    "source": "https://commons.wikimedia.org/wiki/File:Hallmark_Channel.svg",
+    "author": "Hallmark Channel",
+    "license": "PD-US-not-renewed (Commons assessment; not global clearance)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/5/53/Hallmark_Channel.svg",
+    "sourceSha256": "7c1187697ff64560ad82929496114f3e1c1eec369c51d851b91930f2e9770d33",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Authentic older 2001 logo extracted from http://foxtel.com.au/cms/groups/webcontent/@fox/@corporate/@dotcom/documents/webcontent/p_010837.pdf and seen at hallmarkchannel.com. Crown renewal not found under Hallmark or Szoeke, Andrew, nor 1976/1977 catalogues; greeting-card registrations not standalone logo registrations. Historical enwiki fair-use log retained. Avoided 2022 SVG's unsupported-looking Logopedia CC-BY-4.0 claim. Trademark rights remain."
+  },
+  {
+    "file": "networks.svg",
+    "id": "history",
+    "source": "https://commons.wikimedia.org/wiki/File:History_(2021).svg",
+    "author": "A&E Networks",
+    "license": "PD-textlogo (Commons file-description assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/0/01/History_(2021).svg?download=1",
+    "sourceSha256": "6358b5b174434470413a5ca1050394f3f28e223412b037b6cd3e7d8a37bbeda9",
+    "changes": "Retained the sourced H outline, red rule and wordmark geometry. Removed duplicate shading layers and gradients in favor of the official-site flat gold treatment; gold and wordmark use contrasting day/night inks. Local IDs scoped and viewport fitted.",
+    "note": "Source http://www.history.com/, December 7 2021 logo, official rendering upload Bacon Noodles. Structured data contradictorily says copyrighted / CC-BY-SA-4.0; do not relabel as rights-holder CC license. Trademark rights remain.",
+    "reference": "https://assets.history.ca/wp-content/uploads/2024/09/History-logo.svg"
+  },
+  {
+    "file": "networks.svg",
+    "id": "alibi",
+    "source": "https://commons.wikimedia.org/wiki/File:U%26Alibi_(2024).svg",
+    "author": "UKTV Media Limited",
+    "license": "PD-textlogo (Commons file-description assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/e/ea/U%26Alibi_%282024%29.svg",
+    "sourceSha256": "65a1c3653fdacb7013f1a95cf3075f504b3b19d9b1ac6169e6a16c4b514cc4a5",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Current U&Alibi mark since November 7 2024; upstream https://logos.fandom.com/wiki/File:U%26alibi_(2024).svg . Structured data claims CC0/dedication, unlike displayed PD-textlogo; do not infer rights-holder CC0 waiver or rely on Fandom site license. Original lacks viewBox; retain width/height or normalize at integration. Trademark rights remain."
+  },
+  {
+    "file": "networks.svg",
+    "id": "usa",
+    "source": "https://commons.wikimedia.org/wiki/File:USA_Network_logo_(2016).svg",
+    "author": "Versant - Imaginary Forces (current Commons credit)",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/d/d7/USA_Network_logo_%282016%29.svg",
+    "sourceSha256": "008a0b2c73a8a3a87898dd1bea81665d77ebd571d4789065bb3f4af924c2ac05",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Recognizable negative-space USA logo, 2016 variant. Source usanetwork.com/news/usa-network-unveils-we-the-bold . Uploaded Nikon1803 April 28 2017. Trademark rights remain."
+  },
+  {
+    "file": "networks.svg",
+    "id": "five",
+    "source": "https://commons.wikimedia.org/wiki/File:Channel_5_2025.svg",
+    "author": "Channel 5",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Channel_5_2025.svg?download=1",
+    "sourceSha256": "78de8ebe0b37e2940bb861e8ed10e2b7a8cb6d0ed058f37b24c522ff38dad7e3",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Authentic UK Channel 5 mark March 3 2025; upstream https://logos.fandom.com/wiki/Channel_5?file=Channel_5_2025.svg . Not relying on Fandom site license. Original lacks viewBox; retain width/height or normalize at integration. Trademark rights remain."
+  },
+  {
+    "file": "networks.svg",
+    "id": "discovery",
+    "source": "https://commons.wikimedia.org/wiki/File:Discovery_Channel_-_Logo_2019.svg",
+    "author": "Warner Bros. Discovery",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/2/27/Discovery_Channel_-_Logo_2019.svg?download=1",
+    "sourceSha256": "ec4c81798d50d613c1f901cd55c802baf868dc657e11ef082455280d25724de8",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Genuine recognizable Discovery globe/D wordmark; Commons source Own work, uploaded Teo.raff September 16 2019. Not an official upstream SVG extraction; preserve this weaker vector provenance. Trademark rights remain."
+  },
+  {
+    "file": "networks.svg",
+    "id": "fx",
+    "source": "https://commons.wikimedia.org/wiki/File:FX_International_logo.svg",
+    "author": "Disney General Entertainment Content",
+    "license": "PD-textlogo (Commons assessment)",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/4/4d/FX_International_logo.svg?download=true",
+    "sourceSha256": "ce978e0cd3b18ec4e8c4191f8e22d137b32acc5c60155a6c9843f3281245fbbb",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Authentic FX geometry also used for US FX channel on Commons; source www.foxplay.com, dated April 3 2013, current JE98 vector January 6 2018. Avoids FX-logo.svg's conflicting GFDL/CC claims. Trademark rights remain."
+  },
+  {
+    "file": "networks.svg",
+    "id": "paramountshowtime",
+    "source": "networks.svg#paramount + networks.svg#showtime",
+    "author": "Paramount / Simple Icons contributors",
+    "license": "CC0-1.0 (Simple Icons contributions; underlying brand rights retained)",
+    "changes": "Side-by-side composition of genuine Paramount+ and Showtime marks; not an official combined lockup. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "studios.svg",
+    "id": "a24",
+    "source": "https://commons.wikimedia.org/wiki/File:A24_logo.svg",
+    "author": "A24",
+    "license": "Public domain per Commons PD-textlogo",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b7/A24_logo.svg",
+    "sourceSha256": "9eb99486294305e06d1bd5ee9b23e46dd0d84886c11ae6daa8643a964830a892",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Current Commons PD-textlogo; preserved original enwiki upload log calls it non-free. This is source-history context, not an additional license."
+  },
+  {
+    "file": "studios.svg",
+    "id": "dreamworks",
+    "source": "https://commons.wikimedia.org/wiki/File:DreamWorks_Animation_SKG_logo.svg",
+    "author": "DreamWorks Animation L.L.C.",
+    "license": "Public domain per Commons PD-textlogo",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/c/c7/DreamWorks_Animation_SKG_logo.svg",
+    "sourceSha256": "d00d8fe069882e44fd0c22bcb4657486f645fa5c4b5d1ee96dd409ea4b8d183e",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "studios.svg",
+    "id": "focus",
+    "source": "https://commons.wikimedia.org/wiki/File:Focus_Features.svg",
+    "author": "NBCUniversal",
+    "license": "Public domain per Commons PD-textlogo",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/3/39/Focus_Features.svg",
+    "sourceSha256": "c5f4a4708cb73648df1f86def3fe29e0339c6826ffa7757ae428a2b1980bcc0d",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "studios.svg",
+    "id": "lionsgate",
+    "source": "https://commons.wikimedia.org/wiki/File:Lionsgate_Logo.svg",
+    "author": "Lionsgate Studios",
+    "license": "Public domain per Commons PD-textlogo",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/65/Lionsgate_Logo.svg",
+    "sourceSha256": "287fc8a643272b9dc5bb6d28e4174c7632e3d6bdcbd45609fc92a6dc550902ac",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "studios.svg",
+    "id": "pixar",
+    "source": "https://commons.wikimedia.org/wiki/File:Pixar_logo.svg",
+    "author": "Pete Docter (vectorization by Delas)",
+    "license": "Public domain per Commons PD-textlogo",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/4/40/Pixar_logo.svg",
+    "sourceSha256": "36968e2ce57b8a66637f44057f5e62f599b1919966e513671696c47ab24a483f",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "studios.svg",
+    "id": "searchlight",
+    "source": "https://commons.wikimedia.org/wiki/File:Searchlight_Pictures_logo.svg",
+    "author": "Walt Disney Studios",
+    "license": "Public domain per Commons PD-textlogo",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/5/57/Searchlight_Pictures_logo.svg",
+    "sourceSha256": "803d41aa38a197a706bbb203672777ca3e6dd219fa01c2374db31d5f84c62d66",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Original contains standard external SVG 1.1 DOCTYPE referencing http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd; remove the declaration in a bundled derivative for strictly self-contained artwork."
+  },
+  {
+    "file": "studios.svg",
+    "id": "universal",
+    "source": "https://commons.wikimedia.org/wiki/File:Universal_Pictures_logo.svg",
+    "author": "Universal Studios",
+    "license": "Public domain per Commons PD-textlogo / PD-self vectorization",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Universal_Pictures_logo.svg",
+    "sourceSha256": "c8e13ae3a67451e680fbd6a44f5a4caf6386bb675d7cf63e7bf07cb97011c32c",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Commons lists PD-US-expired for original design and PD-self for vectorization, plus PD-textlogo. Modern logo and date fields are inconsistent with expiry claim; rely only on assessed PD-textlogo basis, not age."
+  },
+  {
+    "file": "studios.svg",
+    "id": "disney",
+    "source": "https://commons.wikimedia.org/wiki/File:Walt_Disney_Pictures_logo.svg",
+    "author": "Disney Enterprises, Inc.",
+    "license": "Public domain per Commons PD-textlogo",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Walt_Disney_Pictures_text_logo.svg",
+    "sourceSha256": "1dc00c6a4b1834889686b0aeb96b8053936d1f9c40240831bd768f15b378b102",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted."
+  },
+  {
+    "file": "studios.svg",
+    "id": "twentieth",
+    "source": "https://commons.wikimedia.org/wiki/File:20th_Century_Studios_(2021).svg",
+    "author": "20th Century Studios",
+    "license": "Public domain per Commons PD-textlogo",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/0/08/20th_Century_Studios_%282021%29.svg",
+    "sourceSha256": "49452d799db6f44024c5ab8baa539fe2fbfbf95536324b81b3ac55e20143be9c",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Horizontal wordmark, not monument; selected PD-textlogo source rather than alternate modern logo bearing PD-US-no notice."
+  },
+  {
+    "file": "studios.svg",
+    "id": "sony",
+    "source": "https://commons.wikimedia.org/wiki/File:Sony_Pictures_logo.svg",
+    "author": "Sony Pictures",
+    "license": "Public domain per Commons PD-textlogo",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Sony_Pictures_logo.svg",
+    "sourceSha256": "ced1f15decd3d4d20c8c96834aa94c10ed52b35d87fd072f772a2800c34f0773",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "Actual Sony Pictures logo. Commons PD-textlogo; SVG embeds apparently residual SIL Open Font License metadata. Preserve source and this discrepancy; do not treat OFL as artwork license."
+  },
+  {
+    "file": "studios.svg",
+    "id": "warner",
+    "source": "https://www.warnerbros.com",
+    "author": "Warner Bros. / Simple Icons contributors",
+    "license": "CC0-1.0 for Simple Icons contributions only; underlying third-party logo/trademark rights not automatically licensed",
+    "download": "https://raw.githubusercontent.com/simple-icons/simple-icons/11.15.0/icons/warnerbros.svg",
+    "sourceSha256": "db521c6c372f68c35c8801042b2078d43636d62252629f8550861bb83b22018a",
+    "changes": "Metadata, editor data and external declarations removed; IDs scoped; viewport fitted; display inks adapted for day/night themes. Theme-aware monochrome ink and contrasting brand-color treatments; geometry unchanged unless noted.",
+    "note": "No icon-specific license override in pinned metadata. CC0 does not waive third-party rights or trademarks. Generic Sony is NOT a Sony Pictures logo."
+  }
+]

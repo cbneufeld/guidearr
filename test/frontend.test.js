@@ -246,6 +246,8 @@ test('network aliases resolve only to local allowlisted graphics with safe unkno
   assert.equal(networkBrand('ABC TV').id, 'abcau');
   assert.equal(networkBrand('Apple TV+').id, 'appletv');
   assert.equal(networkBrand('Disney+').id, 'disney');
+  assert.equal(networkBrand('HBO Max').id, 'hbomax');
+  assert.equal(networkBrand('Max').id, 'max');
   assert.equal(networkBrand('  nEtFlIx  ').id, 'netflix');
   assert.equal(networkBrand('Paramount+ with Showtime').id, 'paramountshowtime');
   assert.equal(networkBrand('Unknown Network').initials, 'UN');
@@ -255,6 +257,39 @@ test('network aliases resolve only to local allowlisted graphics with safe unkno
     assert.ok(sprite.includes(`id="${networkBrand(name).id}"`));
   }
   assert.doesNotMatch(sprite, /<script|<image|<foreignObject|href=|https?:\/\/(?!www\.w3\.org)/i);
+});
+
+test('movie studio logos use exact local aliases, with honest text fallbacks', () => {
+  const escape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  assert.equal(movieUI.studioBrand('  WARNER BROS. PICTURES ').id, 'warner');
+  assert.equal(movieUI.studioBrand('Universal Pictures').id, 'universal');
+  assert.equal(movieUI.studioBrand('Walt Disney Pictures').id, 'disney');
+  for (const name of ['Unknown Pictures', 'https://evil.example/logo.svg', 'A24 impostor', undefined]) {
+    assert.equal(movieUI.studioBrand(name).id, null);
+  }
+  const data = movieUI.createMovieDemo();
+  const movie = data.movies[0];
+  const event = data.events.find(event => event.movieId === movie.id);
+  const render = () => {
+    const grouped = movieUI.groupMovieSchedule(data, config);
+    return [
+      movieUI.movieSections(grouped.days, [...grouped.days.keys()], escape),
+      movieUI.movieDetail({ movie, event }, data, escape)
+    ];
+  };
+  for (const html of render()) {
+    assert.match(html, /class="studio-logo"[^>]*role="img"[^>]*aria-label="Warner Bros\. Pictures"/);
+    assert.match(html, /<use href="\/studios\.svg#warner">/);
+    assert.match(html, /release-digital|release-cinema/);
+  }
+  movie.studio = 'Independent <Studio> "test"';
+  for (const html of render()) {
+    assert.match(html, /class="studio-name">Independent &lt;Studio&gt; &quot;test&quot;<\/span>/);
+    assert.doesNotMatch(html, /studios\.svg#Independent/);
+  }
+  movie.studio = '';
+  assert.doesNotMatch(movieUI.movieDetail({ movie, event }, data, escape), /studio-logo|studio-name/);
 });
 
 test('episode details open from cards, show full safe metadata, and restore focus on close', async () => {

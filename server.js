@@ -327,6 +327,7 @@ const assets = new Map([
   ['/schedule.js', ['schedule.js', 'text/javascript; charset=utf-8']],
   ['/networks.js', ['networks.js', 'text/javascript; charset=utf-8']],
   ['/networks.svg', ['networks.svg', 'image/svg+xml']],
+  ['/studios.svg', ['studios.svg', 'image/svg+xml']],
   ['/movies.js', ['movies.js', 'text/javascript; charset=utf-8']],
   ['/timezone.js', ['timezone.js', 'text/javascript; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']]
