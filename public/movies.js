@@ -3,6 +3,37 @@ import { browserTimeZone, zonedDayKey, addCalendarDays, calendarDayLabel, format
 
 export const RELEASE_TYPES = { cinema: 'Cinema', digital: 'Digital', physical: 'Physical' };
 
+// Exact aliases only: upstream studio names must never become URLs or SVG IDs.
+const studioAliases = new Map();
+for (const [id, names] of Object.entries({
+  warner: ['Warner Bros.', 'Warner Bros', 'Warner Bros. Pictures', 'Warner Bros Pictures'],
+  universal: ['Universal', 'Universal Pictures'],
+  disney: ['Walt Disney Pictures', 'Walt Disney Productions', 'Disney'],
+  sony: ['Sony Pictures', 'Sony Pictures Entertainment', 'Sony Pictures Releasing'],
+  lionsgate: ['Lionsgate', 'Lionsgate Films'],
+  a24: ['A24'],
+  twentieth: ['20th Century Studios', '20th Century Fox', 'Twentieth Century Fox'],
+  pixar: ['Pixar', 'Pixar Animation Studios'],
+  dreamworks: ['DreamWorks Animation', 'DreamWorks Animation SKG'],
+  focus: ['Focus Features'],
+  searchlight: ['Searchlight Pictures', 'Fox Searchlight Pictures']
+})) {
+  for (const name of names) studioAliases.set(name.toLowerCase(), id);
+}
+
+export function studioBrand(name) {
+  const label = typeof name === 'string' ? name.trim() : '';
+  return { label, id: studioAliases.get(label.toLowerCase()) || null };
+}
+
+function studioMark(name, esc) {
+  const brand = studioBrand(name);
+  if (!brand.label) return '';
+  return brand.id
+    ? `<svg class="studio-logo" viewBox="0 0 120 44" role="img" aria-label="${esc(brand.label)}"><title>${esc(brand.label)}</title><use href="/studios.svg#${brand.id}"></use></svg>`
+    : `<span class="studio-name">${esc(brand.label)}</span>`;
+}
+
 export function localReleaseDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const [year, month, day] = value.split('-').map(Number);
@@ -84,7 +115,7 @@ export function movieSections(days, keys, esc, now = new Date(), timeZone = brow
         ${movie.poster ? `<img class="poster" src="${esc(movie.poster)}" alt="" loading="lazy">` : '<div class="poster-placeholder" aria-hidden="true"></div>'}
         <div class="body"><div class="card-heading"><div class="meta">
           ${esc(movie.year || 'Movie')}<span class="ep">${movie.runtime ? esc(movie.runtime + ' min') : ''}</span>
-          ${movie.studio ? `<span class="show-title">${esc(movie.studio)}</span>` : ''}
+          ${movie.studio ? `<span class="show-title movie-studio">${studioMark(movie.studio, esc)}</span>` : ''}
         </div><span class="card-network release-badge release-${event.type}">${label}</span></div>
         <h3>${esc(movie.title)}</h3><div class="desc">${esc(movie.overview || 'No description available yet.')}</div>
         <div class="status ${status.cls}">${esc(status.label)}</div></div></article>`;
@@ -109,6 +140,7 @@ export function movieDetail(entry, data, esc) {
   ].filter(([, value]) => value);
   return `<div class="detail-layout"><div class="detail-art">
     ${movie.poster ? `<img class="detail-poster" src="${esc(movie.poster)}" alt="${esc(movie.title)} poster">` : '<div class="detail-no-poster">No poster available</div>'}
+    ${studioMark(movie.studio, esc)}
     <span class="card-network release-badge release-${event.type}">${RELEASE_TYPES[event.type]}</span>
     </div><div class="detail-body"><p class="detail-series">Movie${movie.year ? ' · ' + esc(movie.year) : ''}</p>
     <h2 id="episode-title">${esc(movie.title)}</h2><p class="detail-status ${status.cls}">${esc(status.label)}</p>
@@ -124,11 +156,12 @@ export function createMovieDemo(now = new Date(), timeZone = browserTimeZone()) 
   const today = zonedDayKey(now, timeZone);
   const date = offset => addCalendarDays(today, offset);
   const titles = ['Glass Harbour', 'The Last Orchard', 'Orbit Nine', 'Winter Roads', 'Paper Kingdom', 'North of Tomorrow'];
+  const studios = ['Warner Bros. Pictures', 'Universal Pictures', 'Paramount Pictures', 'A24', 'Walt Disney Pictures', 'Lionsgate'];
   const statuses = ['available', 'downloading', 'queued', 'waiting', 'importing', 'attention'];
   const movies = titles.map((title, index) => ({
     id: index + 1, title, year: Number(today.slice(0, 4)), runtime: 98 + index * 7,
     overview: 'An unexpected discovery brings strangers together and changes the course of their lives.',
-    studio: 'Guidearr Pictures', genres: index % 2 ? ['Drama'] : ['Adventure', 'Mystery'],
+    studio: studios[index], genres: index % 2 ? ['Drama'] : ['Adventure', 'Mystery'],
     certification: 'PG-13', status: statuses[index],
     releases: { cinema: date(index * 4 - 7), digital: date(index * 4), physical: date(index * 4 + 5) },
     poster: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="${['#3f3476', '#294f53', '#5a354e'][index % 3]}"/><circle cx="150" cy="170" r="85" fill="white" opacity=".1"/><text x="150" y="360" text-anchor="middle" fill="white" font-size="21" font-family="Arial">${title}</text></svg>`)

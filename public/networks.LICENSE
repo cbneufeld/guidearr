@@ -1,6 +1,29 @@
-Selected SVG paths from Simple Icons v16.40.0, https://simpleicons.org/
+Network and studio logo artwork
+
+Selected SVG paths from Simple Icons v9.21.0 and v11.15.0, https://simpleicons.org/
 https://github.com/simple-icons/simple-icons
-License reproduced below. Other badges are local typographic artwork.
+CC0 license for Simple Icons contributions reproduced below.
+Other logo geometry is sourced from Wikimedia Commons files whose individual
+copyright assessments and credits are recorded in brand-artwork.json.
+Generic-font typographic imitations are not used in either SVG sprite.
+
+brand-artwork.json records the original source, author, source checksum where
+available, terms, adaptations and relevant source-history caveats for every
+symbol in networks.svg and studios.svg. Metadata/editor data and external
+declarations were stripped, local IDs scoped, viewports fitted, and display inks
+adapted for dark badges. The Paramount+/Showtime badge places genuine marks
+side by side; it is not represented as an official combined lockup.
+
+Commons public-domain tags are source assessments, not global legal guarantees.
+In particular, PBS's P-head is tagged PD-US-1978-89 and Hallmark's older crown
+mark PD-US-not-renewed; these US-specific rationales do not clear use worldwide.
+PBS's source explicitly warns about Germany, Austria and Switzerland. Consult
+the per-asset notes for contradictory historical/structured metadata.
+Paramount Pictures and Columbia Pictures sources with unresolved rights/provenance
+were not bundled; those studios display their names instead.
+
+The CC0 waiver covers only rights the contributors can waive; it does not
+automatically license underlying third-party brand artwork or trademark rights.
 Brand names and marks belong to their respective owners; no endorsement is implied.
 
 # CC0 1.0 Universal

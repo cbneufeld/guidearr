@@ -350,6 +350,7 @@ node "$BROWSER_TOOLS/node_modules/playwright/cli.js" install chromium --only-she
 node scripts/verify-browser.mjs
 node scripts/verify-timezones.mjs
 node scripts/verify-appearance.mjs
+node scripts/verify-artwork.mjs
 ```
 
 These scripts start temporary local servers using synthetic data; they do not require real credentials. They cover desktop/mobile layouts, dialogs, combined filters, collapsible/scrollable sidebars, manual-only requests, multiple browser time zones, DST transitions, both appearance modes, persisted theme choices, and the linked version/build date.
@@ -414,4 +415,4 @@ The Guidearr header logo and browser icons are generated from the maintainer-sup
 
 Guidearr is licensed under the [GNU GPL version 3](LICENSE).
 
-Selected network SVG paths are from [Simple Icons](https://simpleicons.org/) under CC0, alongside local typographic badges. See [public/networks.LICENSE](public/networks.LICENSE). Brand names and marks belong to their respective owners; no endorsement or affiliation is implied.
+Network, streaming-service and supported movie-studio badges use bundled vector logos, not generic-font imitations. Unknown networks retain an initials fallback; unknown studios retain their names. The sidebar uses text labels for readability. Artwork comes from [Simple Icons](https://simpleicons.org/) and Wikimedia Commons; per-logo sources and terms are recorded in `public/brand-artwork.json` and [public/networks.LICENSE](public/networks.LICENSE). No external artwork requests are made at runtime. Brand names and marks belong to their respective owners; no endorsement or affiliation is implied.
