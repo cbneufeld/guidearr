@@ -30,6 +30,23 @@ test('Guidearr PNG icons have the expected sizes and support transparency', asyn
   }
 });
 
+test('logo artwork uses theme-aware inks while History preserves its flat gold mark', async () => {
+  for (const file of ['networks.svg', 'studios.svg']) {
+    const svg = await readFile(new URL(`../public/${file}`, import.meta.url), 'utf8');
+    for (const [, id, body] of svg.matchAll(/<symbol id="([^"]+)"([\s\S]*?)<\/symbol>/g)) {
+      assert.match(body, /fill="(?:currentColor|var\(--logo-)/, `${file}#${id} must follow the theme`);
+    }
+    if (file === 'studios.svg') assert.doesNotMatch(svg, /fill="#ffffff"/);
+    if (file === 'networks.svg') {
+      const history = svg.match(/<symbol id="history"([\s\S]*?)<\/symbol>/)[1];
+      assert.match(history, /fill="var\(--logo-history, #ffc42c\)"/);
+      assert.match(history, /fill="#EE2D2B"/);
+      assert.match(history, /fill="currentColor"/);
+      assert.doesNotMatch(history, /linearGradient|fill-opacity/);
+    }
+  }
+});
+
 test('ICO includes small and high-density browser icon sizes', async () => {
   const bytes = await readFile(new URL('../public/guidearr.ico', import.meta.url));
   assert.equal(bytes.readUInt16LE(0), 0);
